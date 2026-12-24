@@ -7,6 +7,7 @@ import {
 	MutationMovieUpdateArgs,
 } from '@src/graphql-types';
 
+import {Context, requireUser} from '../context';
 import MovieResolver from '../resolvers/Movie';
 import {
 	movieCreatePayload,
@@ -29,7 +30,11 @@ class MovieMutation {
 					type: new GraphQLNonNull(GraphQLInt),
 				},
 			},
-			resolve: (_: unknown, args: MutationMovieCreateArgs) => this.resolver.create(args),
+			resolve: (_: unknown, args: MutationMovieCreateArgs, context: Context) => {
+				requireUser(context);
+
+				return this.resolver.create(args);
+			},
 		};
 	}
 
@@ -44,7 +49,11 @@ class MovieMutation {
 					type: new GraphQLNonNull(movieUpdateInput),
 				},
 			},
-			resolve: (_: unknown, args: MutationMovieUpdateArgs) => this.resolver.update(args),
+			resolve: (_: unknown, args: MutationMovieUpdateArgs, context: Context) => {
+				requireUser(context);
+
+				return this.resolver.update(args);
+			},
 		};
 	}
 
@@ -59,7 +68,11 @@ class MovieMutation {
 					type: movieRefetchInput,
 				},
 			},
-			resolve: (_: unknown, args: MutationMovieRefetchArgs) => this.resolver.refetch(args),
+			resolve: (_: unknown, args: MutationMovieRefetchArgs, context: Context) => {
+				requireUser(context);
+
+				return this.resolver.refetch(args);
+			},
 		};
 	}
 
@@ -71,7 +84,11 @@ class MovieMutation {
 					type: new GraphQLNonNull(GraphQLInt),
 				},
 			},
-			resolve: (_: unknown, args: MutationMovieDeleteArgs) => this.resolver.delete(args),
+			resolve: (_: unknown, args: MutationMovieDeleteArgs, context: Context) => {
+				requireUser(context);
+
+				return this.resolver.delete(args);
+			},
 		};
 	}
 }

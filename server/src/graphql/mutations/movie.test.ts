@@ -1,12 +1,23 @@
 import supertest from 'supertest';
 
+import User from '@models/User';
 import app from '@src/app';
+import {createSessionToken} from '@src/auth/session';
 
 import MovieResolver from '../resolvers/Movie';
 
 
 describe('The movie mutation', () => {
 	const request = supertest(app);
+	const cookie = `mgs_session=${createSessionToken(1)}`;
+
+	beforeEach(() => {
+		jest.spyOn(User, 'findByPk').mockResolvedValue({id: 1, isActive: true} as User);
+	});
+
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
 
 	test('should create movie', async () => {
 		jest.spyOn(MovieResolver.prototype, 'create').mockResolvedValue({
@@ -30,7 +41,7 @@ describe('The movie mutation', () => {
 			}
 		}`;
 
-		const response = await request.post('/graphql').send({query});
+		const response = await request.post('/graphql').set('Cookie', cookie).send({query});
 
 		expect(MovieResolver.prototype.create).toHaveBeenCalledTimes(1);
 		expect(response.body.data).toEqual(expectedResponse);
@@ -58,7 +69,7 @@ describe('The movie mutation', () => {
 			}
 		}`;
 
-		const response = await request.post('/graphql').send({query});
+		const response = await request.post('/graphql').set('Cookie', cookie).send({query});
 
 		expect(MovieResolver.prototype.update).toHaveBeenCalledTimes(1);
 		expect(response.body.data).toEqual(expectedResponse);
@@ -86,7 +97,7 @@ describe('The movie mutation', () => {
 			}
 		}`;
 
-		const response = await request.post('/graphql').send({query});
+		const response = await request.post('/graphql').set('Cookie', cookie).send({query});
 
 		expect(MovieResolver.prototype.refetch).toHaveBeenCalledTimes(1);
 		expect(response.body.data).toEqual(expectedResponse);
@@ -113,9 +124,49 @@ describe('The movie mutation', () => {
 			}
 		}`;
 
-		const response = await request.post('/graphql').send({query});
+		const response = await request.post('/graphql').set('Cookie', cookie).send({query});
 
 		expect(MovieResolver.prototype.delete).toHaveBeenCalledTimes(1);
 		expect(response.body.data).toEqual(expectedResponse);
+	});
+
+	describe('without a valid session', () => {
+		const mutations = [
+			'movieCreate(tmdb: 1) {ok}',
+			'movieUpdate(id: 1, input: {backdrop: "backdrop"}) {ok}',
+			'movieRefetch(id: 1) {ok}',
+			'movieDelete(id: 1) {ok}',
+		];
+		const methods = ['create', 'update', 'refetch', 'delete'] as const;
+
+		test.each(mutations)('should reject %s without a cookie', async (mutation) => {
+			methods.forEach((method) => jest.spyOn(MovieResolver.prototype, method).mockResolvedValue({ok: true}));
+
+			const response = await request.post('/graphql').send({query: `mutation {${mutation}}`});
+
+			expect(response.body.errors[0].extensions.code).toBe('UNAUTHENTICATED');
+			methods.forEach((method) => expect(MovieResolver.prototype[method]).not.toHaveBeenCalled());
+		});
+
+		test('should reject a tampered token', async () => {
+			const token = createSessionToken(1).slice(0, -2) + 'xx';
+			const response = await request
+				.post('/graphql')
+				.set('Cookie', `mgs_session=${token}`)
+				.send({query: 'mutation {movieDelete(id: 1) {ok}}'});
+
+			expect(response.body.errors[0].extensions.code).toBe('UNAUTHENTICATED');
+		});
+
+		test('should reject a deactivated user', async () => {
+			jest.spyOn(User, 'findByPk').mockResolvedValue({id: 1, isActive: false} as User);
+
+			const response = await request
+				.post('/graphql')
+				.set('Cookie', cookie)
+				.send({query: 'mutation {movieDelete(id: 1) {ok}}'});
+
+			expect(response.body.errors[0].extensions.code).toBe('UNAUTHENTICATED');
+		});
 	});
 });
