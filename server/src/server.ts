@@ -1,5 +1,9 @@
 import app from './app';
+import {getJwtSecret} from './auth/config';
 
+
+// Fails at startup if the secret is missing in production.
+getJwtSecret();
 
 const port = process.env.PORT || 3000;
 

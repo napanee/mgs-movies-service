@@ -1,10 +1,13 @@
 import {join} from 'path';
 
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, {Application, NextFunction, Request, Response} from 'express';
 
+import {getClientOrigin} from './auth/config';
 import {MEDIA_ROOT, MEDIA_URL, STATIC_ROOT, STATIC_URL} from './config';
 import dbInit from './db/init';
+import routerAuth from './routes/auth';
 import routerGraphql from './routes/graphql';
 
 
@@ -15,13 +18,20 @@ if (isDev) {
 }
 
 const app: Application = express();
-const corsOptions = {origin: '*', optionsSuccessStatus: 200};
+// Only CLIENT_ORIGIN may call the API from a browser, with credentials.
+const corsOptions: cors.CorsOptions = {
+	origin: (origin, callback) => callback(null, !origin || origin === getClientOrigin()),
+	credentials: true,
+	optionsSuccessStatus: 200,
+};
 
 app.use(cors(corsOptions));
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 app.use(MEDIA_URL, express.static(MEDIA_ROOT));
 app.use(STATIC_URL, express.static(STATIC_ROOT));
+app.use('/auth', routerAuth);
 app.use('/graphql', routerGraphql);
 app.get('/admin{/*splat}', (_req, res) => {
 	res.sendFile(join(STATIC_ROOT, 'index.html'));
