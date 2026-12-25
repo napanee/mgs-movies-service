@@ -15,7 +15,7 @@
     "prod": "node ./dist/server.js",
     "lint:js": "oxlint && eslint .",
     "lint:scss": "stylelint \"**/*.{ts,js,tsx,jsx}\"",
-    "lint": "pnpm run lint:js; pnpm run lint:scss;",
+    "lint": "pnpm run lint:js && pnpm run lint:scss",
     "ci-lint": "pnpm run generate:graphql && pnpm run lint",
     "ci-test": "pnpm run migrate && jest --detectOpenHandles",
     "test": "jest --coverage --verbose --detectOpenHandles",
