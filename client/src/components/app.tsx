@@ -6,6 +6,7 @@ import Dashboard from '@pages/dashboard';
 import Directors from '@pages/directors';
 import Login from '@pages/login';
 import Movies from '@pages/movies';
+import MovieAdd from '@pages/movies/add';
 import Setup from '@pages/setup';
 
 import RequireAuth from '@components/auth/RequireAuth';
@@ -28,6 +29,7 @@ const Admin = () => {
 				<Routes>
 					<Route path="/" element={<Dashboard />} />
 					<Route path="movies" element={<Movies />} />
+					<Route path="movies/add" element={<MovieAdd />} />
 					<Route path="actors" element={<Actors />} />
 					<Route path="directors" element={<Directors />} />
 				</Routes>

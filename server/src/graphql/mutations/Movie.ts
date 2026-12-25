@@ -29,6 +29,9 @@ class MovieMutation {
 				tmdb: {
 					type: new GraphQLNonNull(GraphQLInt),
 				},
+				input: {
+					type: movieUpdateInput,
+				},
 			},
 			resolve: (_: unknown, args: MutationMovieCreateArgs, context: Context) => {
 				requireUser(context);

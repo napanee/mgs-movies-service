@@ -61,7 +61,7 @@ class MovieController {
 		};
 	}
 
-	async create({tmdb: id}: MutationMovieCreateArgs) {
+	async create({tmdb: id, input}: MutationMovieCreateArgs) {
 		let movieModel = await Movie.findOne({where: {tmdb: id}});
 
 		if (movieModel) {
@@ -83,9 +83,9 @@ class MovieController {
 		const images = await fetchImages(id);
 
 		await movieModel.update({
-			backdrop: images.backdrops[0]?.filePath,
-			logo: images.logos[0]?.filePath,
-			poster: images.posters[0]?.filePath,
+			backdrop: input?.backdrop || images.backdrops[0]?.filePath,
+			logo: input?.logo || images.logos[0]?.filePath,
+			poster: input?.poster || images.posters[0]?.filePath,
 		});
 
 		await genres.map(async ({id, ...data}) => {

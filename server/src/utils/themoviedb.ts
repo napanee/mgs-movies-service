@@ -6,7 +6,7 @@ import {transformKeys} from './transformer';
 type QueryResponseType = {
 	id: number;
 	overview: string;
-	poster_path: string;
+	poster_path: string | null;
 	release_date: string;
 	title: string;
 };
@@ -14,7 +14,7 @@ type QueryResponseType = {
 type ImdbResponseType = {
 	id: number;
 	overview: string;
-	poster_path: string;
+	poster_path: string | null;
 	release_date: string;
 	title: string;
 };
@@ -81,6 +81,14 @@ type MovieImagesType = {
 
 export type MovieImageResultType = CamelCasedProperties<Omit<MovieImageType, 'iso_639_1'>>;
 
+export type MovieSearchResultType = {
+	id: number;
+	overview: string;
+	posterPath: string | null;
+	releaseDate: string;
+	title: string;
+};
+
 export type MovieImagesResultType = {
 	backdrops: MovieImageResultType[];
 	logos: MovieImageResultType[];
@@ -115,8 +123,8 @@ function __fetch<T extends JsonObject>(endpoint: string) {
 		.then((data: SnakeCasedProperties<T>) => transformKeys(data));
 }
 
-export function searchWithQuery(query: string) {
-	return __fetch<{results: QueryResponseType[]}>(`search/movie?query=${query}&language=de-DE`)
+export function searchWithQuery(query: string): Promise<MovieSearchResultType[]> {
+	return __fetch<{results: QueryResponseType[]}>(`search/movie?query=${encodeURIComponent(query)}&language=de-DE`)
 		.then(({results}) => {
 			return results
 				.map((result) => transformKeys(result))
@@ -125,8 +133,10 @@ export function searchWithQuery(query: string) {
 		});
 }
 
-export function searchWithImdb(id: string) {
-	return __fetch<{movie_results: ImdbResponseType[]}>(`find/${id}?external_source=imdb_id&language=de-DE`)
+export function searchWithImdb(id: string): Promise<MovieSearchResultType[]> {
+	const endpoint = `find/${encodeURIComponent(id)}?external_source=imdb_id&language=de-DE`;
+
+	return __fetch<{movie_results: ImdbResponseType[]}>(endpoint)
 		.then(({movieResults}) => {
 			return movieResults
 				.map((result) => transformKeys(result))
