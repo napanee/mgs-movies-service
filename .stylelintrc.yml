@@ -1,7 +1,5 @@
 extends:
   - stylelint-config-recommended
-ignoreFiles:
-  - client/js/theme/resetStyles.ts
 customSyntax: postcss-styled-syntax
 plugins:
   - stylelint-order

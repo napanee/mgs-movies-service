@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(({command}) => {
 	return {
-		root: resolve(import.meta.dirname, 'client', 'src'),
+		root: resolve(import.meta.dirname, 'client'),
 		base: command === 'build' ? '/static/' : '/',
 		envDir: import.meta.dirname,
 		plugins: [react()],

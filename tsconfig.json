@@ -22,12 +22,12 @@
       "@models/*": ["server/src/db/models/*"],
       "@graphql/*": ["server/src/graphql/*"],
       "@utils/*": ["server/src/utils/*"],
-      "@auth/*": ["client/src/js/auth/*"],
-      "@pages/*": ["client/src/js/pages/*"],
-      "@components/*": ["client/src/js/components/*"],
-      "@generic/*": ["client/src/js/generic/*"],
-      "@hooks/*": ["client/src/js/hooks/*"],
-      "@stores/*": ["client/src/js/stores/*"]
+      "@auth/*": ["client/src/auth/*"],
+      "@pages/*": ["client/src/pages/*"],
+      "@components/*": ["client/src/components/*"],
+      "@generic/*": ["client/src/generic/*"],
+      "@hooks/*": ["client/src/hooks/*"],
+      "@stores/*": ["client/src/stores/*"]
     }
   },
   "include": ["**/*.js", "**/*.ts", "**/*.tsx"],
