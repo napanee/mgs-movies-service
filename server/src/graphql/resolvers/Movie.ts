@@ -15,6 +15,8 @@ import {
 import {fetchImages, fetchMovieCredits, fetchMovieData, fetchPerson} from '@utils/index';
 
 
+const PERSON_FETCH_CONCURRENCY = 10;
+
 class MovieController {
 	private model = Movie;
 
@@ -61,7 +63,7 @@ class MovieController {
 		};
 	}
 
-	async create({tmdb: id}: MutationMovieCreateArgs) {
+	async create({tmdb: id, input}: MutationMovieCreateArgs) {
 		let movieModel = await Movie.findOne({where: {tmdb: id}});
 
 		if (movieModel) {
@@ -83,29 +85,34 @@ class MovieController {
 		const images = await fetchImages(id);
 
 		await movieModel.update({
-			backdrop: images.backdrops[0]?.filePath,
-			logo: images.logos[0]?.filePath,
-			poster: images.posters[0]?.filePath,
+			backdrop: input?.backdrop || images.backdrops[0]?.filePath,
+			logo: input?.logo || images.logos[0]?.filePath,
+			poster: input?.poster || images.posters[0]?.filePath,
 		});
 
-		await genres.map(async ({id, ...data}) => {
+		await Promise.all(genres.map(async ({id, ...data}) => {
 			const [genreModel] = await Genre.findOrCreate({where: {tmdb: id}, defaults: {...data, tmdb: id}});
 
 			return movieModel.addGenre(genreModel);
-		});
-		await people.reduce(async (previousPromise, {tmdb, ...data}) => {
-			await previousPromise;
+		}));
+		// A person can be in cast and crew, so fetch each one only once.
+		const personIds = [...new Set(people.map(({tmdb}) => tmdb))];
+		const existingPeople = await Person.findAll({where: {tmdb: {[Op.in]: personIds}}});
+		const peopleByTmdb = new Map(existingPeople.map((person) => [person.tmdb, person]));
+		const missingPersonIds = personIds.filter((personId) => !peopleByTmdb.has(personId));
 
-			let personModel = await Person.findOne({where: {tmdb}});
+		for (let index = 0; index < missingPersonIds.length; index += PERSON_FETCH_CONCURRENCY) {
+			await Promise.all(missingPersonIds.slice(index, index + PERSON_FETCH_CONCURRENCY).map(async (personId) => {
+				const {tmdb, ...defaults} = await fetchPerson(personId);
+				const [personModel] = await Person.findOrCreate({where: {tmdb}, defaults: {...defaults, tmdb}});
 
-			if (!personModel) {
-				const {tmdb: id, ...defaults} = await fetchPerson(tmdb);
+				peopleByTmdb.set(personId, personModel);
+			}));
+		}
 
-				[personModel] = await Person.findOrCreate({where: {tmdb: id}, defaults: {...defaults, tmdb: id}});
-			}
-
-			return movieModel.addPerson(personModel, {through: {...data}});
-		}, Promise.resolve());
+		for (const {tmdb, ...data} of people) {
+			await movieModel.addPerson(peopleByTmdb.get(tmdb)!, {through: {...data}});
+		}
 
 		return {
 			movie: movieModel,

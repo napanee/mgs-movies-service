@@ -47,6 +47,25 @@ describe('The movie mutation', () => {
 		expect(response.body.data).toEqual(expectedResponse);
 	});
 
+	test('should pass the selected images to create', async () => {
+		jest.spyOn(MovieResolver.prototype, 'create').mockResolvedValue({
+			ok: true,
+			movie: expect.anything(),
+		});
+
+		const query = `mutation {
+			movieCreate(tmdb: 1, input: {backdrop: "/b.jpg", logo: "/l.png", poster: "/p.jpg"}) {
+				ok
+			}
+		}`;
+
+		await request.post('/graphql').set('Cookie', cookie).send({query});
+
+		expect(MovieResolver.prototype.create).toHaveBeenCalledWith(
+			{tmdb: 1, input: {backdrop: '/b.jpg', logo: '/l.png', poster: '/p.jpg'}}
+		);
+	});
+
 	test('should update movie', async () => {
 		jest.spyOn(MovieResolver.prototype, 'update').mockResolvedValue({
 			ok: true,

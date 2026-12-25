@@ -209,6 +209,28 @@ describe('The movie resolver', () => {
 			expect(result).toEqual(expectedResponse);
 			await expect(result.movie.countPeople()).resolves.toBe(1);
 		});
+
+		test('should prefer the selected images over the first tmdb images', async () => {
+			mockedFetchMovieData.mockResolvedValue({
+				...movieDataDefault,
+				tmdb: 5,
+				imdb: 'tt5',
+			});
+			mockedFetchMovieCredits.mockResolvedValue([]);
+			mockedFetchImages.mockResolvedValue({
+				backdrops: [{filePath: '/backdrop-first.jpg'}],
+				logos: [{filePath: '/logo-first.png'}],
+				posters: [{filePath: '/poster-first.jpg'}],
+			} as Awaited<ReturnType<typeof fetchImages>>);
+
+			const input = {backdrop: '/backdrop.jpg', poster: '/poster.jpg'};
+			const result = await movieResolver.create({tmdb: 5, input});
+
+			// The save-image mock returns `<folder>/new-<path>`.
+			expect(result.movie?.backdrop).toMatch(/\/new-\/backdrop\.jpg$/);
+			expect(result.movie?.logo).toMatch(/\/new-\/logo-first\.png$/);
+			expect(result.movie?.poster).toMatch(/\/new-\/poster\.jpg$/);
+		});
 	});
 
 	describe('update function', () => {

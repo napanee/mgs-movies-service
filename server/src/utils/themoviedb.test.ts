@@ -230,4 +230,15 @@ describe('The image saver', () => {
 		);
 		expect(result).toEqual(expectedResponse);
 	});
+
+	test('should encode the search query', async () => {
+		fetch.mockResponse(JSON.stringify({results: []}), {status: 200});
+
+		await searchWithQuery('Tom & Jerry?');
+
+		expect(fetch).toHaveBeenCalledWith(
+			'https://api.themoviedb.org/3/search/movie?query=Tom%20%26%20Jerry%3F&language=de-DE',
+			expect.anything()
+		);
+	});
 });

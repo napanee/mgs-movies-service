@@ -7,7 +7,7 @@ Other branches only run `lint-and-test.yml`.
 The deploy copies `deployment/compose.yaml` to the server, writes `.env` next to it and runs
 `docker compose pull app && docker compose up -d`. The app container runs the database migrations on start.
 There are no published ports. The app joins the external Docker network `nginx-proxy-network`;
-nginx Proxy Manager forwards the domain to `mgs-movies-app-dev:3000` and terminates TLS.
+nginx Proxy Manager forwards the domain to `mgs-movies-api-dev:3000` and terminates TLS.
 
 ## One-time setup
 
@@ -31,7 +31,7 @@ the rest can stay at repository level:
 | `CLIENT_ORIGIN` | variable | Public URL, e.g. `https://movies.example.com` |
 | `RP_ID` | variable | Domain of the URL, e.g. `movies.example.com` |
 
-In nginx Proxy Manager: new proxy host for the domain, forward to `mgs-movies-app-dev`, port `3000`, with an SSL
+In nginx Proxy Manager: new proxy host for the domain, forward to `mgs-movies-api-dev`, port `3000`, with an SSL
 certificate and "Force SSL". Websockets are not needed.
 
 ## First admin

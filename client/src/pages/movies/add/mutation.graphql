@@ -1,0 +1,12 @@
+mutation movieCreate($tmdb: Int!, $input: movieUpdateInput) {
+	movieCreate(tmdb: $tmdb, input: $input) {
+		ok
+		errors {
+			field
+			message
+		}
+		movie {
+			id
+		}
+	}
+}

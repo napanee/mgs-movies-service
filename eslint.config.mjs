@@ -1,3 +1,5 @@
+import {resolve} from 'node:path';
+
 import {fixupPluginRules} from '@eslint/compat';
 import stylistic from '@stylistic/eslint-plugin';
 import {defineConfig, globalIgnores} from 'eslint/config';
@@ -35,7 +37,7 @@ export default defineConfig(
 			'import-x/resolver': {
 				typescript: {
 					alwaysTryTypes: true,
-					project: 'tsconfig.json',
+					project: resolve(import.meta.dirname, 'tsconfig.json'),
 				},
 			},
 		},
@@ -173,5 +175,5 @@ export default defineConfig(
 	},
 
 	// Keep last: disable rules covered by oxlint (.oxlintrc.json).
-	...oxlint.buildFromOxlintConfigFile('./.oxlintrc.json')
+	...oxlint.buildFromOxlintConfigFile(resolve(import.meta.dirname, '.oxlintrc.json'))
 );
