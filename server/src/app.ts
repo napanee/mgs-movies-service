@@ -1,3 +1,5 @@
+import {join} from 'path';
+
 import cors from 'cors';
 import express, {Application, NextFunction, Request, Response} from 'express';
 
@@ -22,21 +24,7 @@ app.use(MEDIA_URL, express.static(MEDIA_ROOT));
 app.use(STATIC_URL, express.static(STATIC_ROOT));
 app.use('/graphql', routerGraphql);
 app.get('/admin{/*splat}', (_req, res) => {
-	res.send(`
-		<!DOCTYPE html>
-		<html lang="de">
-			<head>
-				<meta charset="utf-8" />
-				<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-				<title>Admin</title>
-			</head>
-			<body>
-				<noscript>You need to enable JavaScript to run this app.</noscript>
-				<div id="root"></div>
-				<script src="${STATIC_URL}js/app.js"></script>
-			</body>
-		</html>
-	`);
+	res.sendFile(join(STATIC_ROOT, 'index.html'));
 });
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 	// oxlint-disable-next-line no-console

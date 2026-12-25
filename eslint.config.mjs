@@ -12,7 +12,7 @@ export default defineConfig(
 	globalIgnores(['dist', '**/.*', '**/*.helper.ts', '**/graphql-types.ts']),
 
 	{
-		files: ['**/*.{js,mjs,ts,tsx}'],
+		files: ['**/*.{js,mjs,ts,mts,tsx}'],
 		extends: [tseslint.configs.recommended],
 		plugins: {
 			'@stylistic': stylistic,
@@ -23,7 +23,7 @@ export default defineConfig(
 		languageOptions: {
 			parserOptions: {
 				projectService: {
-					allowDefaultProject: ['eslint.config.mjs'],
+					allowDefaultProject: ['eslint.config.mjs', 'vite.config.mts'],
 				},
 				tsconfigRootDir: import.meta.dirname,
 				ecmaFeatures: {
