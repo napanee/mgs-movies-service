@@ -37,7 +37,7 @@ export default defineConfig(
 			'import-x/resolver': {
 				typescript: {
 					alwaysTryTypes: true,
-					project: 'tsconfig.json',
+					project: resolve(import.meta.dirname, 'tsconfig.json'),
 				},
 			},
 		},
