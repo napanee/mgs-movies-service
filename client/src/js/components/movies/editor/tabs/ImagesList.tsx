@@ -1,5 +1,5 @@
 import {Check as CheckIcon} from '@mui/icons-material';
-// eslint-disable-next-line import/order
+// eslint-disable-next-line import-x/order
 import {Box, ImageList, ImageListOwnProps} from '@mui/material';
 
 import {MovieImageResultType} from '@utils/themoviedb';

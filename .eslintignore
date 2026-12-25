@@ -1,5 +1,0 @@
-node_modules
-dist
-.eslintrc.js
-*.helper.ts
-graphql-types.ts

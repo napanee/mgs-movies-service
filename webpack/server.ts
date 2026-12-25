@@ -29,6 +29,6 @@ if (isDev) {
 }
 
 export const server = app.listen(port, () => {
-	// eslint-disable-next-line no-console
+	// oxlint-disable-next-line no-console
 	console.log(`App starts on port ${port}`);
 });

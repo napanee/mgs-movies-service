@@ -28,6 +28,6 @@ export const filmographyNode: GraphQLUnionType = new GraphQLUnionType({
 	name: 'filmographyNode',
 	types: [filmographyActorNode, filmographyDirectorNode],
 	resolveType: (value: Movie) => {
-		return !!value.character ? 'filmographyActorNode' : 'filmographyDirectorNode';
+		return value.character ? 'filmographyActorNode' : 'filmographyDirectorNode';
 	},
 });

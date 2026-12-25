@@ -8,7 +8,7 @@ import {useEffect, useState} from 'react';
 
 import {useStore} from '@stores/index';
 
-// eslint-disable-next-line import/order
+// eslint-disable-next-line import-x/order
 import {MovieImagesResultType, fetchImages} from '@utils/themoviedb';
 
 import {MovieDocument} from './mutation.helper';

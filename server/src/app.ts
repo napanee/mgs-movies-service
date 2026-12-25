@@ -39,7 +39,7 @@ app.get('/admin{/*splat}', (_req, res) => {
 	`);
 });
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-	// eslint-disable-next-line no-console
+	// oxlint-disable-next-line no-console
 	console.error(err.stack);
 	res.status(500).send('<h1>Internal Server Error (500)</h1>');
 });

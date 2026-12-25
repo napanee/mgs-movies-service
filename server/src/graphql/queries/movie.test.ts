@@ -184,7 +184,6 @@ describe('The movie query', () => {
 		type ListSpy = (args: FindAndCountOptions, plain: boolean) => Promise<MovieNode[]>;
 
 		const person = peopleList[0];
-		// eslint-disable-next-line max-len
 		const mockFnMovieResolver = jest
 			.spyOn(MovieResolver.prototype, 'list') as unknown as jest.MockedFunction<ListSpy>;
 		const mockFnPersonResolver = jest
