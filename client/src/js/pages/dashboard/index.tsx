@@ -1,3 +1,4 @@
+import {useQuery} from '@apollo/client/react';
 import {
 	ClassOutlined as IconClassOutlined,
 	LocalMoviesOutlined as IconLocalMoviesOutlined,
@@ -14,7 +15,7 @@ import {
 import {Fragment} from 'react';
 import {Link} from 'react-router-dom';
 
-import {DashboardQuery, useDashboardQuery} from './query.helper';
+import {DashboardDocument, DashboardQuery} from './query.helper';
 import * as S from './styles';
 
 
@@ -61,7 +62,7 @@ const items: Items[] = [
 
 
 const Dashboard = () => {
-	const {loading: isLoading, data} = useDashboardQuery();
+	const {loading: isLoading, data} = useQuery(DashboardDocument);
 
 	return (
 		<Fragment>
@@ -70,7 +71,7 @@ const Dashboard = () => {
 			<MuiGrid container spacing={2}>
 				{items.map(({label, Icon, routeList, routeAdd, type, countData}) => {
 					return (
-						<MuiGrid key={type} item xs={3}>
+						<MuiGrid key={type} size={3}>
 							<S.Card>
 								<MuiCardContent>
 									<S.Box>

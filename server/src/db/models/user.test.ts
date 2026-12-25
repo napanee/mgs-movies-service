@@ -33,8 +33,8 @@ describe('The user model', () => {
 			password: 'password',
 		});
 
-		expect(bcrypt.genSaltSync).toBeCalledTimes(1);
-		expect(bcrypt.hashSync).toBeCalledTimes(1);
+		expect(bcrypt.genSaltSync).toHaveBeenCalledTimes(1);
+		expect(bcrypt.hashSync).toHaveBeenCalledTimes(1);
 		expect(user.password).toBe('hash');
 	});
 
@@ -48,8 +48,8 @@ describe('The user model', () => {
 
 		await user.update({firstName: 'Foo2'});
 
-		expect(bcrypt.genSaltSync).toBeCalledTimes(1);
-		expect(bcrypt.hashSync).toBeCalledTimes(1);
+		expect(bcrypt.genSaltSync).toHaveBeenCalledTimes(1);
+		expect(bcrypt.hashSync).toHaveBeenCalledTimes(1);
 		expect(user.firstName).toBe('Foo2');
 	});
 
@@ -63,7 +63,7 @@ describe('The user model', () => {
 
 		await user.update({password: 'password2'});
 
-		expect(bcrypt.genSaltSync).toBeCalledTimes(2);
-		expect(bcrypt.hashSync).toBeCalledTimes(2);
+		expect(bcrypt.genSaltSync).toHaveBeenCalledTimes(2);
+		expect(bcrypt.hashSync).toHaveBeenCalledTimes(2);
 	});
 });

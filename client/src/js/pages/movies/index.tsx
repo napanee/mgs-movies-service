@@ -1,3 +1,4 @@
+import {useQuery} from '@apollo/client/react';
 import {Grid} from '@mui/material';
 import {ChangeEvent} from 'react';
 
@@ -5,7 +6,7 @@ import Item from '@components/movies/item';
 import {Pagination} from '@generic/index';
 import {useLocationQuery} from '@hooks/useLocationQuery';
 
-import {useGetMoviesQuery} from './query.helper';
+import {GetMoviesDocument} from './query.helper';
 
 
 const PAGE_COUNT = 48;
@@ -13,7 +14,7 @@ const PAGE_COUNT = 48;
 const Movies = () => {
 	const locationQuery = useLocationQuery();
 	const page = parseInt(locationQuery.get('page') || '1', 10);
-	const {loading: isLoading, data, fetchMore} = useGetMoviesQuery({
+	const {loading: isLoading, data, fetchMore} = useQuery(GetMoviesDocument, {
 		fetchPolicy: 'cache-first',
 		variables: {
 			limit: PAGE_COUNT,
@@ -33,11 +34,11 @@ const Movies = () => {
 		<>
 			<h1>Movies</h1>
 
-			<Grid container spacing={2} mb={2}>
+			<Grid container spacing={2} sx={{mb: 2}}>
 				{!isLoading && items}
 			</Grid>
 
-			<Grid container justifyContent="center">
+			<Grid container sx={{justifyContent: 'center'}}>
 				<Pagination count={count} page={page} path="/movies" onChange={onChange} />
 			</Grid>
 		</>

@@ -39,7 +39,7 @@ class PersonController {
 
 	async list(options: FindAndCountOptions<PersonAttributes>): Promise<PersonConnection>;
 	async list(options: FindAndCountOptions<PersonAttributes>, plain: boolean): Promise<PersonNode[]>;
-	// eslint-disable-next-line max-len
+	// eslint-disable-next-line @stylistic/max-len
 	async list(options: FindAndCountOptions<PersonAttributes>, plain = false): Promise<PersonConnection | PersonNode[]> {
 		const {rows, count} = await this.model.findAndCountAll(options);
 

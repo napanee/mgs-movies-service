@@ -87,7 +87,7 @@ export type MovieImagesResultType = {
 	posters: MovieImageResultType[];
 };
 
-// eslint-disable-next-line max-len
+// eslint-disable-next-line @stylistic/max-len
 interface IMovieCreditsResponse extends Omit<CreditType, 'id'>, Partial<Omit<CastType, keyof CreditType>>, Partial<Omit<CrewType, keyof CreditType>> {
 	credit_id: string;
 	department: string;

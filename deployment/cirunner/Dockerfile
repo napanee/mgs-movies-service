@@ -1,4 +1,4 @@
-FROM node:20-slim
+FROM node:26-slim
 
 ENV PATH=/ci/node_modules/.bin:$PATH \
 	NODE_PATH=/ci/node_modules

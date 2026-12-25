@@ -16,7 +16,7 @@ type ItemProps = {
 
 const Item = ({actor}: ItemProps) => {
 	return (
-		<MuiGrid item xs={12} sm={6} md={3} lg={2} xl={1}>
+		<MuiGrid size={{xs: 12, sm: 6, md: 3, lg: 2, xl: 1}}>
 			<MuiCard>
 				{actor.imageUrl ? (
 					<MuiCardMedia component="img" height="300" image={actor.imageUrl} alt="green iguana" />

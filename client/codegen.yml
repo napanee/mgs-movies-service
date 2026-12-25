@@ -24,6 +24,6 @@ generates:
       # folder: __generated__
     plugins:
       - typescript-operations
-      - typescript-react-apollo
+      - typed-document-node
     config:
       skipTypename: true

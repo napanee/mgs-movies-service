@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
+/* eslint-disable @typescript-eslint/no-require-imports */
 const dotenv = require('dotenv');
 const {pathsToModuleNameMapper} = require('ts-jest');
 
@@ -11,7 +11,10 @@ module.exports = {
 	roots: ['<rootDir>/server/src'],
 	preset: 'ts-jest',
 	testEnvironment: 'node',
-	transformIgnorePatterns: ['node_modules/(?!(sequelize|type-fest)/)'],
+	transform: {
+		'/node_modules/change-case/.+\\.js$': 'babel-jest',
+	},
+	transformIgnorePatterns: ['node_modules/(?!(sequelize|type-fest|change-case)/)'],
 	moduleFileExtensions: ['js', 'ts', 'd.ts'],
 	coveragePathIgnorePatterns: [
 		'./server.ts',

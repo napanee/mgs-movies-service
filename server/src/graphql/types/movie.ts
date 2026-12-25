@@ -25,7 +25,6 @@ import PersonResolver from '../resolvers/Person';
 const genreResolver = new GenreResolver();
 const personResolver = new PersonResolver();
 
-// eslint-disable-next-line max-len
 export const movieConnection: GraphQLObjectType = new GraphQLObjectType({
 	name: 'movieConnection',
 	fields: () => ({

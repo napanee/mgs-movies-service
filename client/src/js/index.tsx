@@ -1,4 +1,5 @@
-import {ApolloClient, ApolloProvider, HttpLink, InMemoryCache} from '@apollo/client';
+import {ApolloClient, HttpLink, InMemoryCache} from '@apollo/client';
+import {ApolloProvider} from '@apollo/client/react';
 import {relayStylePagination} from '@apollo/client/utilities';
 import {CssBaseline} from '@mui/material';
 import {StyledEngineProvider, ThemeProvider} from '@mui/material/styles';
@@ -49,7 +50,7 @@ declare module '@mui/material/styles' {
 	}
 }
 
-const link = new HttpLink({uri: process.env.API_URL});
+const link = new HttpLink({uri: import.meta.env.VITE_API_URL});
 const cache = new InMemoryCache({
 	typePolicies: {
 		Query: {

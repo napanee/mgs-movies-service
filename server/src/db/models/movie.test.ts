@@ -51,7 +51,7 @@ describe('The movie model', () => {
 			backdrop: 'backdrop',
 		});
 
-		expect(mockedSaveImage).toBeCalledTimes(1);
+		expect(mockedSaveImage).toHaveBeenCalledTimes(1);
 		expect(movie.backdrop).toBe('mo/20222/new-backdrop');
 		expect(movie.poster).toBeNull();
 	});
@@ -62,7 +62,7 @@ describe('The movie model', () => {
 			poster: 'poster',
 		});
 
-		expect(mockedSaveImage).toBeCalledTimes(1);
+		expect(mockedSaveImage).toHaveBeenCalledTimes(1);
 		expect(movie.backdrop).toBeNull();
 		expect(movie.poster).toBe('mo/20222/new-poster');
 	});
@@ -74,7 +74,7 @@ describe('The movie model', () => {
 			poster: 'poster',
 		});
 
-		expect(mockedSaveImage).toBeCalledTimes(2);
+		expect(mockedSaveImage).toHaveBeenCalledTimes(2);
 		expect(movie.backdrop).toBe('mo/20222/new-backdrop');
 		expect(movie.poster).toBe('mo/20222/new-poster');
 	});
@@ -86,7 +86,7 @@ describe('The movie model', () => {
 
 		await movie.update({backdrop: 'backdrop'});
 
-		expect(mockedSaveImage).toBeCalledTimes(1);
+		expect(mockedSaveImage).toHaveBeenCalledTimes(1);
 		expect(movie.backdrop).toBe('mo/20222/new-backdrop');
 	});
 
@@ -97,7 +97,7 @@ describe('The movie model', () => {
 
 		await movie.update({poster: 'poster'});
 
-		expect(mockedSaveImage).toBeCalledTimes(1);
+		expect(mockedSaveImage).toHaveBeenCalledTimes(1);
 		expect(movie.poster).toBe('mo/20222/new-poster');
 	});
 
@@ -109,7 +109,7 @@ describe('The movie model', () => {
 
 		await movie.update({backdrop: 'backdrop', poster: 'poster'});
 
-		expect(mockedSaveImage).toBeCalledTimes(2);
+		expect(mockedSaveImage).toHaveBeenCalledTimes(2);
 		expect(movie.backdrop).toBe('mo/20222/new-backdrop');
 		expect(movie.poster).toBe('mo/20222/new-poster');
 	});

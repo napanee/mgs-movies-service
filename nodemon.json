@@ -1,8 +1,0 @@
-{
-  "watch": "./server/src",
-  "ignore": [
-    "node_modules/",
-    "./**/*.test.ts"
-  ],
-  "exec": "babel-node ./webpack/server.ts --extensions .ts,.tsx"
-}

@@ -1,4 +1,4 @@
-FROM node:20-slim as base
+FROM node:26-slim as base
 
 ENV CONTAINER_USER=container
 
@@ -7,7 +7,7 @@ RUN set -ex \
 	&& useradd -r -M -g $CONTAINER_USER -s /usr/sbin/nologin --uid=99 $CONTAINER_USER \
 	&& apt-get update \
 	&& apt-get install -y --no-install-recommends \
-		mime-support \
+		media-types \
 		locales \
 		gosu \
 	&& rm -rf /var/lib/apt/lists/* \
