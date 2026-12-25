@@ -14,18 +14,20 @@ RUN set -ex \
 	&& locale-gen \
 	&& update-locale LANG=en_US.UTF-8
 
+RUN npm install -g pnpm@12.29.0
+
 WORKDIR /ci
 
 RUN mkdir -p /ci/client/
 RUN mkdir -p /ci/server/
 
-COPY deployment/cirunner/entrypoint.sh package.json package-lock.json /ci/
+COPY deployment/cirunner/entrypoint.sh package.json pnpm-lock.yaml pnpm-workspace.yaml /ci/
 COPY client/package.json /ci/client
 COPY server/package.json /ci/server
 
 RUN set -ex \
-	&& npm ci --quiet --loglevel=error \
-	&& rm -fr /root/.npm/ \
+	&& pnpm install --frozen-lockfile \
+	&& rm -fr /root/.local/share/pnpm/ \
 	&& rm -fr /root/.node-gyp/
 
 WORKDIR /app

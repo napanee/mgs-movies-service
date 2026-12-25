@@ -1,7 +1,7 @@
 /* oxlint-disable no-console */
 
 // Prints a link to register a YubiKey for the admin account, which is created if missing.
-//   development:  npm run setup-admin -- you@example.com
+//   development:  pnpm run setup-admin -- you@example.com
 //   production:   docker compose exec app node dist/src/scripts/setup-admin.js you@example.com
 
 import {getClientOrigin} from '../auth/config';

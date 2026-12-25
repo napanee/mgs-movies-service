@@ -1,0 +1,7 @@
+packages:
+  - client
+  - server
+nodeLinker: hoisted
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false

@@ -19,7 +19,7 @@ lint:
 		&& docker compose \
 			-f deployment/docker-compose.ci.yml \
 			run -u `id -u`:`id -g` tests \
-			npm run ci-lint \
+			pnpm run ci-lint \
 		&& docker run --rm \
 			-v ${PWD}/deployment/nginx/nginx.conf:/etc/nginx/nginx.conf \
 			-v ${PWD}/deployment/nginx/site.conf:/etc/nginx/site.conf \
@@ -32,7 +32,7 @@ tests:
 	docker compose \
 		-f deployment/docker-compose.ci.yml \
 		run -u `id -u`:`id -g` tests \
-		npm run ci-test
+		pnpm run ci-test
 
 buildapp:
 	export COMMIT="$$(echo $${GITHUB_SHA} | cut -c1-7)"
