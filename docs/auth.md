@@ -13,7 +13,7 @@ npm run setup-admin -- you@example.com
 # production: docker compose exec app node dist/src/scripts/setup-admin.js you@example.com
 ```
 
-The script creates the account if it does not exist and prints a link (`<CLIENT_ORIGIN>/setup#token=...`),
+The script creates the account if it does not exist and prints a link (`<CLIENT_ORIGIN>/admin/setup#token=...`),
 valid for 15 minutes. Open it in the client and touch the key. To replace a lost key, run the script again.
 
 ## Configuration
