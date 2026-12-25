@@ -50,7 +50,7 @@ declare module '@mui/material/styles' {
 	}
 }
 
-const link = new HttpLink({uri: import.meta.env.VITE_API_URL});
+const link = new HttpLink({uri: import.meta.env.VITE_API_URL, credentials: 'include'});
 const cache = new InMemoryCache({
 	typePolicies: {
 		Query: {

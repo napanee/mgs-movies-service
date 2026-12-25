@@ -9,6 +9,7 @@
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@mui/styled-engine-sc": "^9.6.0",
+    "@simplewebauthn/browser": "^14.2.0",
     "mobx": "^7.1.8",
     "mobx-react-lite": "^5.1.4",
     "react": "^19.3.1",

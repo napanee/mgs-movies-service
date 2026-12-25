@@ -22,7 +22,7 @@ const main = async () => {
 		defaults: {email, firstName: 'Admin', lastName: 'User', isActive: true},
 	});
 
-	const link = `${getClientOrigin()}/setup#token=${createSetupToken(user.id)}`;
+	const link = `${getClientOrigin()}/admin/setup#token=${createSetupToken(user.id)}`;
 
 	console.log(`Setup link, valid for 15 minutes:\n\n  ${link}\n`);
 };

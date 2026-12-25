@@ -22,6 +22,7 @@
       "@models/*": ["server/src/db/models/*"],
       "@graphql/*": ["server/src/graphql/*"],
       "@utils/*": ["server/src/utils/*"],
+      "@auth/*": ["client/src/js/auth/*"],
       "@pages/*": ["client/src/js/pages/*"],
       "@components/*": ["client/src/js/components/*"],
       "@generic/*": ["client/src/js/generic/*"],

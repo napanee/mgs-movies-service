@@ -22,8 +22,11 @@ export const buildRegistrationOptions = async (user: User) => {
 		rpName: RP_NAME,
 		rpID: getRpId(),
 		userName: user.email,
+		userDisplayName: user.email,
 		userID: new TextEncoder().encode(`user-${user.id}`),
 		excludeCredentials: existing.map(({credentialId, transports}) => ({id: credentialId, transports})),
+		// EdDSA, ES256, RS256. The defaults start with ML-DSA and ES384, which YubiKeys don't support.
+		supportedAlgorithmIDs: [-8, -7, -257],
 		authenticatorSelection: {
 			residentKey: 'required',
 			userVerification: 'required',
