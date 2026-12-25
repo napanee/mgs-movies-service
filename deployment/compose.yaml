@@ -1,7 +1,7 @@
 services:
   app:
     image: ghcr.io/napanee/mgs-movies-service:${APP_VERSION:-dev}
-    container_name: mgs-movies-app-${APP_ENV:?set APP_ENV}
+    container_name: mgs-movies-api-${APP_ENV:?set APP_ENV}
     restart: unless-stopped
     environment:
       NODE_ENV: production
