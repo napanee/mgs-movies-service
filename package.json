@@ -24,6 +24,7 @@
     "test": "jest --coverage --verbose --detectOpenHandles",
     "test:watch": "jest --coverage --watch --runInBand",
     "migrate": "npm run migrate --workspace=server",
+    "setup-admin": "tsx --env-file-if-exists=.env ./server/src/scripts/setup-admin.ts",
     "generate:schema": "tsx ./scripts/schema.ts",
     "generate:graphql:client": "npm run generate:graphql --workspace=client",
     "generate:graphql:server": "npm run generate:graphql --workspace=server",

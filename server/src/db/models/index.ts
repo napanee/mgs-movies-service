@@ -1,3 +1,4 @@
+import Credential from './Credential';
 import Genre from './Genre';
 import Movie from './Movie';
 import MovieGenres from './MovieGenres';
@@ -7,6 +8,7 @@ import User from './User';
 
 
 export {
+	Credential,
 	Genre,
 	Movie,
 	MovieGenres,

@@ -25,7 +25,6 @@ module.exports = {
 	],
 	moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, {prefix: '<rootDir>/'}),
 	setupFiles: [
-		'./server/src/__setup__/bcrypt.ts',
 		'./server/src/__setup__/crypto-js.ts',
 		'./server/src/__setup__/dayjs.ts',
 		'./server/src/__setup__/fetch.ts',

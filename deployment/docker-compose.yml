@@ -13,6 +13,9 @@ services:
       DATABASE_USER: postgres
       DATABASE_PASS: asdaiiu6ftadfraz5fr
       DATABASE_DIALECT: postgres
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:?CLIENT_ORIGIN must be set}
+      RP_ID: ${RP_ID:?RP_ID must be set}
     volumes:
       - media:/app/web/media
 

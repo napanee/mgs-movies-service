@@ -1,13 +1,10 @@
-import bcrypt from 'bcrypt';
 import {Sequelize} from 'sequelize';
 
+import Credential from './Credential';
 import User from './User';
 
 import {sequelizeConnection} from '../connection';
 
-
-const mockedBcryptGenSaltSync = bcrypt.genSaltSync as jest.MockedFunction<typeof bcrypt.genSaltSync>;
-const mockedBcryptHashSync = bcrypt.hashSync as jest.MockedFunction<typeof bcrypt.hashSync>;
 
 describe('The user model', () => {
 	const db: Sequelize = sequelizeConnection;
@@ -20,50 +17,39 @@ describe('The user model', () => {
 		await db.close();
 	});
 
-	afterEach(() => {
-		mockedBcryptGenSaltSync.mockClear();
-		mockedBcryptHashSync.mockClear();
+	afterEach(async () => {
+		await User.destroy({where: {}});
 	});
 
-	test('should hash password before create', async () => {
-		const user = await User.create({
-			email: 'foo@bar.de',
-			firstName: 'Foo',
-			lastName: 'Bar',
-			password: 'password',
-		});
+	test('should create an inactive user without credentials by default', async () => {
+		const user = await User.create({email: 'foo@bar.de', firstName: 'Foo', lastName: 'Bar'});
 
-		expect(bcrypt.genSaltSync).toHaveBeenCalledTimes(1);
-		expect(bcrypt.hashSync).toHaveBeenCalledTimes(1);
-		expect(user.password).toBe('hash');
+		expect(user.isActive).toBe(false);
+		expect(user.toJSON()).not.toHaveProperty('password');
 	});
 
-	test('should don\'t hash password', async () => {
-		const user = await User.create({
-			email: 'foo@bar.de',
-			firstName: 'Foo',
-			lastName: 'Bar',
-			password: 'password',
-		});
+	test('should not allow the same email twice', async () => {
+		await User.create({email: 'foo@bar.de', firstName: 'Foo', lastName: 'Bar'});
 
-		await user.update({firstName: 'Foo2'});
-
-		expect(bcrypt.genSaltSync).toHaveBeenCalledTimes(1);
-		expect(bcrypt.hashSync).toHaveBeenCalledTimes(1);
-		expect(user.firstName).toBe('Foo2');
+		await expect(User.create({email: 'foo@bar.de', firstName: 'Foo', lastName: 'Bar'})).rejects.toThrow();
 	});
 
-	test('should update password', async () => {
-		const user = await User.create({
-			email: 'foo@bar.de',
-			firstName: 'Foo',
-			lastName: 'Bar',
-			password: 'password',
-		});
+	test('should delete credentials together with the user', async () => {
+		const user = await User.create({email: 'foo@bar.de', firstName: 'Foo', lastName: 'Bar'});
 
-		await user.update({password: 'password2'});
+		await Credential.create({userId: user.id, credentialId: 'abc', publicKey: 'key'});
+		await user.destroy();
 
-		expect(bcrypt.genSaltSync).toHaveBeenCalledTimes(2);
-		expect(bcrypt.hashSync).toHaveBeenCalledTimes(2);
+		expect(await Credential.count()).toBe(0);
+	});
+
+	test('should store the signature counter as a number-like value', async () => {
+		const user = await User.create({email: 'foo@bar.de', firstName: 'Foo', lastName: 'Bar'});
+		const credential = await Credential.create({userId: user.id, credentialId: 'abc', publicKey: 'key'});
+
+		await credential.update({counter: 4294967295});
+		await credential.reload();
+
+		expect(Number(credential.counter)).toBe(4294967295);
 	});
 });

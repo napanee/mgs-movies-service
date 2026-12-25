@@ -1,4 +1,3 @@
-import bcrypt from 'bcrypt';
 import {DataTypes, Model, ModelAttributes, Optional} from 'sequelize';
 
 import {sequelizeConnection} from '../connection';
@@ -10,13 +9,11 @@ export interface UserAttributes {
 	id: number;
 	isActive: boolean;
 	lastName: string;
-	password: string;
-	token: string | null;
 	createdAt?: Date;
 	updatedAt?: Date;
 }
 
-type OptionalAttributes = 'id'|'isActive'|'token';
+type OptionalAttributes = 'id'|'isActive';
 
 export type UserInput = Optional<UserAttributes, OptionalAttributes>;
 
@@ -44,29 +41,13 @@ const attributes: ModelAttributes = {
 	email: {
 		allowNull: false,
 		type: DataTypes.STRING,
-	},
-	password: {
-		allowNull: false,
-		type: DataTypes.STRING,
+		unique: true,
 	},
 	isActive: {
 		allowNull: true,
 		type: DataTypes.BOOLEAN,
 		defaultValue: false,
 	},
-	token: {
-		allowNull: true,
-		type: DataTypes.STRING,
-	},
-};
-
-const hashPassword = (user: User) => {
-	if (user.changed('password')) {
-		const salt = bcrypt.genSaltSync(10);
-		const encryptPassword = bcrypt.hashSync(user.getDataValue('password'), salt);
-
-		user.setDataValue('password', encryptPassword);
-	}
 };
 
 class User extends Model<UserAttributes, UserInput> implements UserAttributes {
@@ -75,13 +56,11 @@ class User extends Model<UserAttributes, UserInput> implements UserAttributes {
 	declare id: number;
 	declare isActive: boolean;
 	declare lastName: string;
-	declare password: string;
-	declare token: string | null;
 
 	declare readonly createdAt: Date;
 	declare readonly updatedAt: Date;
 }
 
-User.init(attributes, {hooks: {beforeSave: hashPassword}, sequelize: sequelizeConnection, modelName: 'User'});
+User.init(attributes, {sequelize: sequelizeConnection, modelName: 'User'});
 
 export default User;

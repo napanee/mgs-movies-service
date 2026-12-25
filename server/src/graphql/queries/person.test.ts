@@ -1,6 +1,7 @@
 import {FindAndCountOptions} from 'sequelize';
 import supertest from 'supertest';
 
+import {sequelizeConnection} from '@db/connection';
 import {Movie, Person} from '@db/models';
 import app from '@src/app';
 import {MovieNode, PersonConnection, PersonNode} from '@src/graphql-types';
@@ -38,6 +39,10 @@ const peopleList = [...Array(10)].map((_, index): PersonNode => ({
 
 describe('The person query', () => {
 	const request = supertest(app);
+
+	afterAll(async () => {
+		await sequelizeConnection.close();
+	});
 
 	test('should response single person with id', async () => {
 		const person = peopleList[0];
