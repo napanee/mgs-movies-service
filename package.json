@@ -22,6 +22,7 @@
     "test:watch": "jest --coverage --watch --runInBand",
     "migrate": "pnpm --filter ./server run migrate",
     "setup-admin": "tsx --env-file-if-exists=.env ./server/src/scripts/setup-admin.ts",
+    "import-movies": "tsx --env-file-if-exists=.env ./server/src/scripts/import-movies.ts",
     "generate:schema": "tsx ./scripts/schema.ts",
     "generate:graphql:client": "pnpm --filter ./client run generate:graphql",
     "generate:graphql:server": "pnpm --filter ./server run generate:graphql",

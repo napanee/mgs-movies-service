@@ -88,11 +88,11 @@ class MovieController {
 			poster: input?.poster || images.posters[0]?.filePath,
 		});
 
-		await genres.map(async ({id, ...data}) => {
+		await Promise.all(genres.map(async ({id, ...data}) => {
 			const [genreModel] = await Genre.findOrCreate({where: {tmdb: id}, defaults: {...data, tmdb: id}});
 
 			return movieModel.addGenre(genreModel);
-		});
+		}));
 		await people.reduce(async (previousPromise, {tmdb, ...data}) => {
 			await previousPromise;
 
