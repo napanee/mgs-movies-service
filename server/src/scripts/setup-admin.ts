@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* oxlint-disable no-console */
 
 // Prints a link to register a YubiKey for the admin account, which is created if missing.
 //   development:  npm run setup-admin -- you@example.com
