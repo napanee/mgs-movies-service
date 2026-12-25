@@ -36,6 +36,9 @@ RUN set -ex \
 
 COPY . /build/
 
+# The client calls the API on its own origin.
+ENV VITE_API_URL=/graphql
+
 RUN pnpm run generate:graphql
 RUN pnpm run build
 
@@ -45,6 +48,8 @@ FROM base as app
 RUN mkdir -p /app/server/
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml deployment/app/entrypoint.sh /app/
+COPY deployment/app/sequelizerc.js /app/.sequelizerc
+COPY deployment/app/sequelize-config.js /app/.sequelize-config.js
 COPY server/package.json /app/server
 COPY --from=builder /build/dist/ /app/dist/
 
@@ -59,4 +64,4 @@ ARG BUILD
 ENV BUILD=$BUILD
 
 ENTRYPOINT ["/app/entrypoint.sh"]
-CMD ["node", "dist/src/server.js"]
+CMD ["sh", "-c", "node_modules/.bin/sequelize db:migrate && exec node dist/src/server.js"]

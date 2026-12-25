@@ -1,0 +1,70 @@
+name: Deploy Environment
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        required: true
+        type: string
+      app_version:
+        required: true
+        type: string
+      app_env:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    name: Deploy (${{ inputs.app_env }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.app_env }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Copy compose file to server
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: deployment/compose.yaml
+          target: ${{ inputs.target }}
+          strip_components: 1
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        env:
+          CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CR_USER: ${{ github.actor }}
+          APP_VERSION: ${{ inputs.app_version }}
+          APP_ENV: ${{ inputs.app_env }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          CLIENT_ORIGIN: ${{ vars.CLIENT_ORIGIN }}
+          RP_ID: ${{ vars.RP_ID }}
+          MOVIE_DB_KEY: ${{ secrets.MOVIE_DB_KEY }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: CR_TOKEN,CR_USER,APP_VERSION,APP_ENV,POSTGRES_USER,POSTGRES_PASSWORD,POSTGRES_DB,JWT_SECRET,CLIENT_ORIGIN,RP_ID,MOVIE_DB_KEY
+          script: |
+            cd ${{ inputs.target }}
+            umask 077
+            cat > .env << EOF
+            APP_VERSION=$APP_VERSION
+            APP_ENV=$APP_ENV
+            POSTGRES_USER=$POSTGRES_USER
+            POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+            POSTGRES_DB=$POSTGRES_DB
+            JWT_SECRET=$JWT_SECRET
+            CLIENT_ORIGIN=$CLIENT_ORIGIN
+            RP_ID=$RP_ID
+            MOVIE_DB_KEY=$MOVIE_DB_KEY
+            EOF
+            echo "$CR_TOKEN" | docker login ghcr.io -u "$CR_USER" --password-stdin
+            docker compose pull app
+            docker compose up -d --remove-orphans
+            docker logout ghcr.io
