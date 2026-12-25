@@ -1,0 +1,57 @@
+services:
+  app:
+    image: ghcr.io/napanee/mgs-movies-service:${APP_VERSION:-dev}
+    container_name: mgs-movies-app-${APP_ENV:?set APP_ENV}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_HOST: postgres
+      DATABASE_NAME: ${POSTGRES_DB:?set POSTGRES_DB}
+      DATABASE_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      DATABASE_PASS: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      DATABASE_DIALECT: postgres
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:?set CLIENT_ORIGIN}
+      RP_ID: ${RP_ID:?set RP_ID}
+      MOVIE_DB_KEY: ${MOVIE_DB_KEY:?set MOVIE_DB_KEY}
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - media:/app/web/media
+    networks:
+      - default
+      - nginx-proxy-network
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+networks:
+  nginx-proxy-network:
+    external: true
+
+volumes:
+  pgdata:
+    driver: local
+  media:
+    driver: local

@@ -9,7 +9,7 @@ import {useEffect, useState} from 'react';
 import {useStore} from '@stores/index';
 
 // eslint-disable-next-line import-x/order
-import {MovieImagesResultType, fetchImages} from '@utils/themoviedb';
+import type {MovieImagesResultType} from '@utils/themoviedb';
 
 import {MovieDocument} from './mutation.helper';
 import * as S from './styles';
@@ -29,9 +29,9 @@ const Editor = ({id, tmdb}: {id: number; tmdb: number}) => {
 			return;
 		}
 
-		fetchImages(tmdb).then((images) => {
-			setImages(images);
-		});
+		fetch(`/tmdb/movies/${tmdb}/images`, {credentials: 'include'})
+			.then((response) => response.ok ? response.json() : Promise.reject(new Error(response.statusText)))
+			.then((images: MovieImagesResultType) => setImages(images));
 	}, []);
 
 	const handleChange = (event: React.SyntheticEvent, newValue: number) => {

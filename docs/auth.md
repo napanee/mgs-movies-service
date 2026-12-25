@@ -8,8 +8,8 @@ The admin signs in with a YubiKey (WebAuthn, PIN required). There are no passwor
 ## Register a key
 
 ```bash
-npm run migrate
-npm run setup-admin -- you@example.com
+pnpm run migrate
+pnpm run setup-admin -- you@example.com
 # production: docker compose exec app node dist/src/scripts/setup-admin.js you@example.com
 ```
 

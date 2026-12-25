@@ -9,9 +9,19 @@ import {MEDIA_ROOT, MEDIA_URL, STATIC_ROOT, STATIC_URL} from './config';
 import dbInit from './db/init';
 import routerAuth from './routes/auth';
 import routerGraphql from './routes/graphql';
+import routerTmdb from './routes/tmdb';
 
 
 const isDev = process.env.NODE_ENV === 'development';
+const contentSecurityPolicy = [
+	'default-src \'self\'',
+	'script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'',
+	'style-src \'self\' \'unsafe-inline\'',
+	'connect-src \'self\'',
+	'font-src \'self\'',
+	'frame-src \'none\'',
+	'img-src \'self\' https://image.tmdb.org',
+].join('; ');
 
 if (isDev) {
 	dbInit();
@@ -25,14 +35,28 @@ const corsOptions: cors.CorsOptions = {
 	optionsSuccessStatus: 200,
 };
 
+app.use((_req, res, next) => {
+	res.set('Content-Security-Policy', contentSecurityPolicy);
+	res.set('X-Content-Type-Options', 'nosniff');
+
+	if (!isDev) {
+		res.set('Strict-Transport-Security', 'max-age=31536000');
+	}
+
+	next();
+});
 app.use(cors(corsOptions));
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 app.use(MEDIA_URL, express.static(MEDIA_ROOT));
 app.use(STATIC_URL, express.static(STATIC_ROOT));
+app.get('/health', (_req, res) => {
+	res.json({status: 'ok'});
+});
 app.use('/auth', routerAuth);
 app.use('/graphql', routerGraphql);
+app.use('/tmdb', routerTmdb);
 app.get('/admin{/*splat}', (_req, res) => {
 	res.sendFile(join(STATIC_ROOT, 'index.html'));
 });
