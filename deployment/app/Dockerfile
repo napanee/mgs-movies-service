@@ -60,6 +60,9 @@ RUN set -ex \
 	&& rm -fr /root/.local/share/pnpm/ \
 	&& rm -fr /root/.node-gyp/
 
+# Must exist with the right owner so a new media volume inherits it.
+RUN mkdir -p /app/web/media && chown -R $CONTAINER_USER:$CONTAINER_USER /app/web
+
 ARG BUILD
 ENV BUILD=$BUILD
 
