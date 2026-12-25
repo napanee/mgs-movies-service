@@ -113,7 +113,7 @@ describe('The movie query', () => {
 		const response = await request.post('/graphql').send({query});
 
 		expect(MovieResolver.prototype.list).toHaveBeenCalledTimes(1);
-		expect(mockFn).toBeCalledWith({limit: 10, offset: 0, order: [['title', 'ASC']]});
+		expect(mockFn).toHaveBeenCalledWith({limit: 10, offset: 0, order: [['title', 'ASC']]});
 		expect(response.body.data).toEqual(expectedResponse);
 
 		mockFn.mockRestore();
@@ -139,7 +139,7 @@ describe('The movie query', () => {
 		await request.post('/graphql').send({query});
 
 		expect(MovieResolver.prototype.list).toHaveBeenCalledTimes(1);
-		expect(mockFn).toBeCalledWith({limit, offset, order: [['runtime', 'DESC']]});
+		expect(mockFn).toHaveBeenCalledWith({limit, offset, order: [['runtime', 'DESC']]});
 
 		mockFn.mockRestore();
 	});

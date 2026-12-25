@@ -19,7 +19,7 @@ const Item = ({movie}: ItemProps) => {
 	const imageUrl = movie.backdropUrl || movie.posterUrl;
 
 	return (
-		<Grid item xs={12} sm={6} md={4} lg={4} xl={2} onClick={handleClick}>
+		<Grid size={{xs: 12, sm: 6, md: 4, lg: 4, xl: 2}} onClick={handleClick}>
 			<Card>
 				<S.Box>
 					{imageUrl ? (

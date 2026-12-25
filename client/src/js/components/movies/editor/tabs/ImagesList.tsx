@@ -33,7 +33,7 @@ const ImagesList = ({images, isHidden, selectedItem, type, onChange: handleClick
 	return (
 		<div role="tabpanel" hidden={isHidden} id="vertical-tabpanel-1" aria-labelledby="vertical-tab-1">
 			{!isHidden && (
-				<Box sx={{p: 3, height: '100%'}} overflow="auto">
+				<Box sx={{p: 3, height: '100%', overflow: 'auto'}}>
 					<ImageList sx={{width: '100%'}} cols={cols} gap={10} variant={variant}>
 						{Array.isArray(images) && images.map(({filePath}) => (
 							<S.ImageListItem

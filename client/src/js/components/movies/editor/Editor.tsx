@@ -1,3 +1,4 @@
+import {useMutation} from '@apollo/client/react';
 import {
 	DocumentScannerOutlined as DocumentIcon,
 	ImageOutlined as ImageIcon,
@@ -10,7 +11,7 @@ import {useStore} from '@stores/index';
 // eslint-disable-next-line import/order
 import {MovieImagesResultType, fetchImages} from '@utils/themoviedb';
 
-import {useMovieMutation} from './mutation.helper';
+import {MovieDocument} from './mutation.helper';
 import * as S from './styles';
 import {General, ImagesList} from './tabs';
 import {Type} from './tabs/ImagesList';
@@ -20,7 +21,7 @@ const Editor = ({id, tmdb}: {id: number; tmdb: number}) => {
 	const [value, setValue] = useState(0);
 	const [images, setImages] = useState<MovieImagesResultType>();
 	const [selectedImages, setSelectedImages] = useState<{[key in Type]?: string}>({});
-	const [movieMutation] = useMovieMutation();
+	const [movieMutation] = useMutation(MovieDocument);
 	const {modalStore} = useStore();
 
 	useEffect(() => {
@@ -107,7 +108,7 @@ const Editor = ({id, tmdb}: {id: number; tmdb: number}) => {
 					onChange={handleImageChange}
 				/>
 			</Box>
-			<S.Bottom padding={1}>
+			<S.Bottom sx={{padding: 1}}>
 				<Button variant="contained" color="warning" onClick={handleCancel}>Cancel</Button>
 				<Button variant="contained" color="info" onClick={handleSave}>Save</Button>
 			</S.Bottom>

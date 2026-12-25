@@ -19,7 +19,7 @@ describe('The image saver', () => {
 
 		const result = await saveImage('path', 'path');
 
-		expect(fetch).toBeCalledTimes(1);
+		expect(fetch).toHaveBeenCalledTimes(1);
 		expect(result).toBeNull();
 	});
 
@@ -31,9 +31,9 @@ describe('The image saver', () => {
 
 		const result = await saveImage('image.jpg', 'path');
 
-		expect(fetch).toBeCalledTimes(1);
-		expect(mockFnMkdirSync).toBeCalledTimes(1);
-		expect(mockFnWriteFileSync).toBeCalledTimes(1);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(mockFnMkdirSync).toHaveBeenCalledTimes(1);
+		expect(mockFnWriteFileSync).toHaveBeenCalledTimes(1);
 		expect(result).toBe(`path/${MD5('image.jpg')}.jpg`);
 
 		mockFnMkdirSync.mockRestore();

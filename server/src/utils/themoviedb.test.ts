@@ -29,7 +29,7 @@ describe('The image saver', () => {
 
 		await fetchImages(1);
 
-		expect(fetch).toBeCalledWith(
+		expect(fetch).toHaveBeenCalledWith(
 			expect.anything(),
 			expect.objectContaining({
 				headers: expect.objectContaining({
@@ -63,7 +63,7 @@ describe('The image saver', () => {
 
 		const result = await fetchImages(1);
 
-		expect(fetch).toBeCalledWith(apiURL, expect.anything());
+		expect(fetch).toHaveBeenCalledWith(apiURL, expect.anything());
 		expect(result).toEqual(expectedResponse);
 	});
 
@@ -81,7 +81,10 @@ describe('The image saver', () => {
 
 		const result = await fetchMovieCredits(1);
 
-		expect(fetch).toBeCalledWith('https://api.themoviedb.org/3/movie/1/credits?language=de', expect.anything());
+		expect(fetch).toHaveBeenCalledWith(
+			'https://api.themoviedb.org/3/movie/1/credits?language=de',
+			expect.anything()
+		);
 		expect(result).toEqual(expectedResponse);
 	});
 
@@ -114,7 +117,7 @@ describe('The image saver', () => {
 
 		const result = await fetchMovieData(1);
 
-		expect(fetch).toBeCalledWith('https://api.themoviedb.org/3/movie/1?language=de', expect.anything());
+		expect(fetch).toHaveBeenCalledWith('https://api.themoviedb.org/3/movie/1?language=de', expect.anything());
 		expect(result).toEqual(expectedResponse);
 	});
 
@@ -145,7 +148,7 @@ describe('The image saver', () => {
 
 		const result = await fetchPerson(1);
 
-		expect(fetch).toBeCalledWith('https://api.themoviedb.org/3/person/1?language=de', expect.anything());
+		expect(fetch).toHaveBeenCalledWith('https://api.themoviedb.org/3/person/1?language=de', expect.anything());
 		expect(result).toEqual(expectedResponse);
 	});
 
@@ -186,7 +189,7 @@ describe('The image saver', () => {
 
 		const result = await searchWithImdb('tt1');
 
-		expect(fetch).toBeCalledWith(
+		expect(fetch).toHaveBeenCalledWith(
 			'https://api.themoviedb.org/3/find/tt1?external_source=imdb_id&language=de-DE',
 			expect.anything()
 		);
@@ -221,7 +224,7 @@ describe('The image saver', () => {
 
 		const result = await searchWithQuery('FooBarBaz');
 
-		expect(fetch).toBeCalledWith(
+		expect(fetch).toHaveBeenCalledWith(
 			'https://api.themoviedb.org/3/search/movie?query=FooBarBaz&language=de-DE',
 			expect.anything()
 		);

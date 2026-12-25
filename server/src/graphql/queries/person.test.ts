@@ -108,7 +108,7 @@ describe('The person query', () => {
 
 		expect(PersonResolver.prototype.list).toHaveBeenCalledTimes(1);
 		expect(response.body.data).toEqual(expectedResponse);
-		expect(mockFn).toBeCalledWith({offset: 0, order: [['name', 'ASC']]});
+		expect(mockFn).toHaveBeenCalledWith({offset: 0, order: [['name', 'ASC']]});
 
 		mockFn.mockRestore();
 	});
@@ -133,7 +133,7 @@ describe('The person query', () => {
 		await request.post('/graphql').send({query});
 
 		expect(PersonResolver.prototype.list).toHaveBeenCalledTimes(1);
-		expect(mockFn).toBeCalledWith({limit, offset, order: [['name', 'DESC']]});
+		expect(mockFn).toHaveBeenCalledWith({limit, offset, order: [['name', 'DESC']]});
 
 		mockFn.mockRestore();
 	});
@@ -169,7 +169,7 @@ describe('The person query', () => {
 		const response = await request.post('/graphql').send({query});
 
 		expect(PersonResolver.prototype.list).toHaveBeenCalledTimes(1);
-		expect(mockFn).toBeCalledWith({
+		expect(mockFn).toHaveBeenCalledWith({
 			distinct: true,
 			include: {
 				attributes: expect.arrayContaining([]),

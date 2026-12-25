@@ -102,7 +102,7 @@ describe('The genre query', () => {
 		const response = await request.post('/graphql').send({query});
 
 		expect(GenreResolver.prototype.list).toHaveBeenCalledTimes(1);
-		expect(mockFn).toBeCalledWith({offset: 0, order: [['name', 'ASC']]});
+		expect(mockFn).toHaveBeenCalledWith({offset: 0, order: [['name', 'ASC']]});
 		expect(response.body.data).toEqual(expectedResponse);
 
 		mockFn.mockRestore();
@@ -128,7 +128,7 @@ describe('The genre query', () => {
 		await request.post('/graphql').send({query});
 
 		expect(GenreResolver.prototype.list).toHaveBeenCalledTimes(1);
-		expect(mockFn).toBeCalledWith({limit, offset, order: [['name', 'DESC']]});
+		expect(mockFn).toHaveBeenCalledWith({limit, offset, order: [['name', 'DESC']]});
 
 		mockFn.mockRestore();
 	});

@@ -44,7 +44,7 @@ describe('The person model', () => {
 			placeOfBirth: null,
 		});
 
-		expect(mockedSaveImage).toBeCalledTimes(1);
+		expect(mockedSaveImage).toHaveBeenCalledTimes(1);
 		expect(person.image).toBe('pe/20222/new-image');
 	});
 
@@ -60,7 +60,7 @@ describe('The person model', () => {
 			placeOfBirth: null,
 		});
 
-		expect(mockedSaveImage).toBeCalledTimes(1);
+		expect(mockedSaveImage).toHaveBeenCalledTimes(1);
 		expect(person.image).toBe('pe/19841/new-image');
 	});
 
@@ -80,7 +80,7 @@ describe('The person model', () => {
 
 		await person.update({image: 'image'});
 
-		expect(mockedSaveImage).toBeCalledTimes(1);
+		expect(mockedSaveImage).toHaveBeenCalledTimes(1);
 		expect(person.image).toBe('pe/19841/new-image');
 	});
 
