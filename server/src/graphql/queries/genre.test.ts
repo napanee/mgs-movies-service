@@ -1,6 +1,7 @@
 import {FindAndCountOptions} from 'sequelize';
 import supertest from 'supertest';
 
+import {sequelizeConnection} from '@db/connection';
 import {Genre, Movie} from '@db/models';
 import app from '@src/app';
 import {GenreConnection, GenreNode, MovieNode} from '@src/graphql-types';
@@ -33,6 +34,10 @@ const genreList = [...Array(10)].map((_, index): GenreNode => ({
 
 describe('The genre query', () => {
 	const request = supertest(app);
+
+	afterAll(async () => {
+		await sequelizeConnection.close();
+	});
 
 	test('should response single genre with id', async () => {
 		const genre = genreList[0];
