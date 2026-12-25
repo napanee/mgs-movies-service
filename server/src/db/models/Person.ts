@@ -1,4 +1,3 @@
-import {MD5} from 'crypto-js';
 import dayjs from 'dayjs';
 import {
 	Association,
@@ -20,6 +19,7 @@ import {
 
 import {MEDIA_URL} from '@src/config';
 import {saveImage} from '@utils/index';
+import {md5} from '@utils/md5';
 
 import Movie from './Movie';
 
@@ -105,8 +105,8 @@ const loadImage = async (person: Person) => {
 
 	const birthday = dayjs(person.birthday, {format: 'YYYY-MM-DD'});
 	const year = birthday.isValid() ? birthday.year() : dayjs().year();
-	const hash = MD5(year.toString()).toString().substring(0, 5);
-	const prefix = MD5('person').toString().substring(0, 2);
+	const hash = md5(year.toString()).substring(0, 5);
+	const prefix = md5('person').substring(0, 2);
 	const image = await saveImage(person.image, `${prefix}/${hash}`);
 
 	person.set('image', image);

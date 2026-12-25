@@ -2,7 +2,7 @@ FROM node:26-slim as base
 
 ENV CONTAINER_USER=container
 
-RUN npm install -g pnpm@12.29.0
+RUN npm install -g pnpm@12.30.1
 
 RUN set -ex \
 	&& groupadd -r $CONTAINER_USER --gid=99 \

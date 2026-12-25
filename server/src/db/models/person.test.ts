@@ -1,4 +1,3 @@
-import cryptoJs from 'crypto-js';
 import {Sequelize} from 'sequelize';
 
 import {MEDIA_URL} from '@src/config';
@@ -14,7 +13,6 @@ import {sequelizeConnection} from '../connection';
 jest.mock('dayjs');
 jest.mock('@utils/save-image');
 const mockedSaveImage = saveImage as jest.MockedFunction<typeof saveImage>;
-const mockedMD5 = cryptoJs.MD5 as jest.MockedFunction<typeof cryptoJs.MD5>;
 
 describe('The person model', () => {
 	const db: Sequelize = sequelizeConnection;
@@ -29,7 +27,6 @@ describe('The person model', () => {
 
 	afterEach(() => {
 		mockedSaveImage.mockClear();
-		mockedMD5.mockClear();
 	});
 
 	test('should save image with birthday data', async () => {

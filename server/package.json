@@ -10,7 +10,6 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "cross-fetch": "^4.1.0",
-    "crypto-js": "^4.2.0",
     "dayjs": "^1.11.23",
     "express": "^5.3.0",
     "graphql-http": "^1.23.3",
@@ -23,7 +22,6 @@
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
-    "@types/crypto-js": "^4.2.2",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",

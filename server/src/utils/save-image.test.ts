@@ -1,8 +1,8 @@
 import fs from 'fs';
 
-import {MD5} from 'crypto-js';
 import fetch, {enableFetchMocks} from 'jest-fetch-mock';
 
+import {md5} from './md5';
 import {saveImage} from './save-image';
 
 
@@ -34,7 +34,7 @@ describe('The image saver', () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 		expect(mockFnMkdirSync).toHaveBeenCalledTimes(1);
 		expect(mockFnWriteFileSync).toHaveBeenCalledTimes(1);
-		expect(result).toBe(`path/${MD5('image.jpg')}.jpg`);
+		expect(result).toBe(`path/${md5('image.jpg')}.jpg`);
 
 		mockFnMkdirSync.mockRestore();
 		mockFnWriteFileSync.mockRestore();

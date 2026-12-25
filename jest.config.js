@@ -25,7 +25,7 @@ module.exports = {
 	],
 	moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, {prefix: '<rootDir>/'}),
 	setupFiles: [
-		'./server/src/__setup__/crypto-js.ts',
+		'./server/src/__setup__/md5.ts',
 		'./server/src/__setup__/dayjs.ts',
 		'./server/src/__setup__/fetch.ts',
 	],

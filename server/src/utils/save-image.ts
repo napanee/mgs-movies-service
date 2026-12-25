@@ -1,14 +1,14 @@
 import {mkdirSync, writeFileSync} from 'fs';
 import path from 'path';
 
-import {MD5} from 'crypto-js';
+import {md5} from './md5';
 
 import {MEDIA_ROOT} from '../config';
 
 
 export const saveImage = async (imagePath: string, detailPath: string) => {
 	const destFolder = `${MEDIA_ROOT}/${detailPath}`;
-	const md5FileName = MD5(imagePath);
+	const md5FileName = md5(imagePath);
 	const ext = path.extname(imagePath);
 	const result = await fetch(`https://image.tmdb.org/t/p/original${imagePath}`);
 

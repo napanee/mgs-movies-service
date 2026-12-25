@@ -1,4 +1,3 @@
-import {MD5} from 'crypto-js';
 import dayjs from 'dayjs';
 import {
 	Association,
@@ -20,6 +19,7 @@ import {
 
 import {MEDIA_URL} from '@src/config';
 import {saveImage} from '@utils/index';
+import {md5} from '@utils/md5';
 
 import Genre from './Genre';
 import Person from './Person';
@@ -139,24 +139,24 @@ const attributes: ModelAttributes = {
 
 const loadImages = async (movie: Movie) => {
 	const year = dayjs(movie.releaseDate, {format: 'YYYY-MM-DD'}).year();
-	const hash = MD5(year.toString()).toString().substring(0, 5);
+	const hash = md5(year.toString()).substring(0, 5);
 
 	if (movie.changed('backdrop') && movie.backdrop) {
-		const prefix = MD5('movie/backdrop').toString().substring(0, 2);
+		const prefix = md5('movie/backdrop').substring(0, 2);
 		const backdrop = await saveImage(movie.backdrop, `${prefix}/${hash}`);
 
 		movie.set('backdrop', backdrop);
 	}
 
 	if (movie.changed('logo') && movie.logo) {
-		const prefix = MD5('movie/logo').toString().substring(0, 2);
+		const prefix = md5('movie/logo').substring(0, 2);
 		const logo = await saveImage(movie.logo, `${prefix}/${hash}`);
 
 		movie.set('logo', logo);
 	}
 
 	if (movie.changed('poster') && movie.poster) {
-		const prefix = MD5('movie/poster').toString().substring(0, 2);
+		const prefix = md5('movie/poster').substring(0, 2);
 		const poster = await saveImage(movie.poster, `${prefix}/${hash}`);
 
 		movie.set('poster', poster);
