@@ -1,4 +1,3 @@
-import {Alert as MuiAlert, Button as MuiButton} from '@mui/material';
 import {PublicKeyCredentialRequestOptionsJSON, startAuthentication} from '@simplewebauthn/browser';
 import {useState} from 'react';
 import {useNavigate} from 'react-router-dom';
@@ -6,6 +5,8 @@ import {useNavigate} from 'react-router-dom';
 import {getErrorMessage} from '@auth/getErrorMessage';
 import {post} from '@auth/post';
 import AuthCard from '@components/auth/AuthCard';
+import Alert from '@components/ui/Alert/Alert';
+import Button from '@components/ui/Button/Button';
 
 
 const Login = () => {
@@ -33,10 +34,10 @@ const Login = () => {
 
 	return (
 		<AuthCard title="Movie Database" description="Sign in with your YubiKey. You will be asked for its PIN.">
-			{error && <MuiAlert severity="error" sx={{width: '100%'}}>{error}</MuiAlert>}
-			<MuiButton variant="contained" size="large" fullWidth disabled={isPending} onClick={handleClick}>
+			{error && <Alert>{error}</Alert>}
+			<Button size="large" fullWidth disabled={isPending} onClick={handleClick}>
 				{isPending ? 'Waiting for YubiKey…' : 'Sign in with YubiKey'}
-			</MuiButton>
+			</Button>
 		</AuthCard>
 	);
 };

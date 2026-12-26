@@ -1,30 +1,16 @@
 import {useMutation} from '@apollo/client/react';
-import {
-	Alert,
-	Box,
-	Button,
-	Card,
-	CardActionArea,
-	CardContent,
-	CardMedia,
-	Grid,
-	Paper,
-	Tab,
-	Tabs,
-	TextField,
-	Typography,
-} from '@mui/material';
 import {FormEvent, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 
-import {ImagesList} from '@components/movies/editor/tabs';
-import {Type} from '@components/movies/editor/tabs/ImagesList';
+import Alert from '@components/ui/Alert/Alert';
+import Button from '@components/ui/Button/Button';
 
 // eslint-disable-next-line import-x/order
 import type {MovieImagesResultType, MovieSearchResultType} from '@utils/themoviedb';
 
+import ImagePicker, {ImageType, SelectedImages} from './ImagePicker';
 import {MovieCreateDocument} from './mutation.helper';
-import * as S from './styles';
+import styles from './styles.module.scss';
 
 
 const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p';
@@ -48,8 +34,7 @@ const MovieAdd = () => {
 	const [isSearching, setIsSearching] = useState(false);
 	const [selectedMovie, setSelectedMovie] = useState<MovieSearchResultType>();
 	const [images, setImages] = useState<MovieImagesResultType>();
-	const [selectedImages, setSelectedImages] = useState<{[key in Type]?: string}>({});
-	const [activeTab, setActiveTab] = useState(Type.Backdrop);
+	const [selectedImages, setSelectedImages] = useState<SelectedImages>({});
 	const [error, setError] = useState<string>();
 	const [movieCreate, {loading: isSaving}] = useMutation(MovieCreateDocument);
 
@@ -78,7 +63,6 @@ const MovieAdd = () => {
 		setSelectedMovie(movie);
 		setImages(undefined);
 		setSelectedImages({});
-		setActiveTab(Type.Backdrop);
 		setError(undefined);
 
 		try {
@@ -86,20 +70,17 @@ const MovieAdd = () => {
 
 			setImages(movieImages);
 			setSelectedImages({
-				[Type.Backdrop]: movieImages.backdrops[0]?.filePath,
-				[Type.Logo]: movieImages.logos[0]?.filePath,
-				[Type.Poster]: movieImages.posters[0]?.filePath,
+				[ImageType.Backdrop]: movieImages.backdrops[0]?.filePath,
+				[ImageType.Logo]: movieImages.logos[0]?.filePath,
+				[ImageType.Poster]: movieImages.posters[0]?.filePath,
 			});
 		} catch (imagesError) {
 			setError(`Loading images failed: ${(imagesError as Error).message}`);
 		}
 	};
 
-	const handleImageChange = (type: Type, image: string) => {
-		setSelectedImages({
-			...selectedImages,
-			[type]: image,
-		});
+	const handleImageChange = (type: ImageType, filePath: string) => {
+		setSelectedImages({...selectedImages, [type]: filePath});
 	};
 
 	const handleBack = () => {
@@ -117,7 +98,7 @@ const MovieAdd = () => {
 		try {
 			const {data} = await movieCreate({
 				variables: {tmdb: selectedMovie.id, input: selectedImages},
-				// Lists and dashboard counts are stale after a create, the pages are not mounted to refetch.
+				// Lists and dashboard counts are stale after a create.
 				update(cache) {
 					['movies', 'actors', 'directors', 'genres'].forEach((fieldName) => cache.evict({fieldName}));
 					cache.gc();
@@ -140,119 +121,65 @@ const MovieAdd = () => {
 		<>
 			<h1>Add movie</h1>
 
-			{error && <Alert severity="error" sx={{mb: 2}}>{error}</Alert>}
+			{error && <div className={styles.alert}><Alert>{error}</Alert></div>}
 
 			{!selectedMovie && (
 				<>
-					<Box component="form" onSubmit={handleSearch} sx={{display: 'flex', gap: 1, mb: 2}}>
-						<TextField
-							label="Title or IMDb id (tt...)"
+					<form className={styles.search} onSubmit={handleSearch}>
+						<input
+							className={styles.input}
+							type="search"
+							placeholder="Title or IMDb id (tt...)"
 							value={query}
-							size="small"
-							sx={{flex: 1}}
 							autoFocus={true}
 							onChange={(event) => setQuery(event.target.value)}
 						/>
-						<Button type="submit" variant="contained" disabled={isSearching || !query.trim()}>
-							Search
-						</Button>
-					</Box>
+						<Button type="submit" disabled={isSearching || !query.trim()}>Search</Button>
+					</form>
 
-					{results?.length === 0 && <Typography>No movies found.</Typography>}
+					{results?.length === 0 && <p className={styles.empty}>No movies found.</p>}
 
-					<Grid container spacing={2}>
+					<div className={styles.results}>
 						{results?.map((movie) => (
-							<Grid key={movie.id} size={{xs: 6, sm: 4, md: 3, lg: 2}}>
-								<Card sx={{height: '100%'}}>
-									<CardActionArea sx={{height: '100%'}} onClick={() => handleSelect(movie)}>
-										{movie.posterPath ? (
-											<CardMedia
-												component="img"
-												image={`${IMAGE_BASE_URL}/w185${movie.posterPath}`}
-												alt={movie.title}
-											/>
-										) : (
-											<Paper elevation={0} sx={{aspectRatio: '2 / 3'}} />
-										)}
-										<CardContent>
-											<Typography variant="body1">{movie.title}</Typography>
-											<Typography variant="body2" color="text.secondary">
-												{getYear(movie.releaseDate)}
-											</Typography>
-										</CardContent>
-									</CardActionArea>
-								</Card>
-							</Grid>
+							<button
+								key={movie.id}
+								type="button"
+								className={styles.result}
+								onClick={() => handleSelect(movie)}
+							>
+								<div className={styles.resultPoster}>
+									{movie.posterPath && (
+										<img
+											src={`${IMAGE_BASE_URL}/w185${movie.posterPath}`}
+											alt={movie.title}
+											loading="lazy"
+										/>
+									)}
+								</div>
+								<div className={styles.resultTitle}>{movie.title}</div>
+								<div className={styles.resultYear}>{getYear(movie.releaseDate)}</div>
+							</button>
 						))}
-					</Grid>
+					</div>
 				</>
 			)}
 
 			{selectedMovie && (
 				<>
-					<Box sx={{mb: 2}}>
-						<Typography variant="h5">
+					<div className={styles.summary}>
+						<h2 className={styles.summaryTitle}>
 							{selectedMovie.title}
 							{selectedMovie.releaseDate && ` (${getYear(selectedMovie.releaseDate)})`}
-						</Typography>
-						<Typography variant="body2" color="text.secondary">{selectedMovie.overview}</Typography>
-					</Box>
+						</h2>
+						<p className={styles.summaryOverview}>{selectedMovie.overview}</p>
+					</div>
 
-					<S.Preview>
-						<S.Poster>
-							{selectedImages[Type.Poster] && (
-								<img src={`${IMAGE_BASE_URL}/w342${selectedImages[Type.Poster]}`} alt="Poster" />
-							)}
-						</S.Poster>
-						<S.Backdrop>
-							{selectedImages[Type.Backdrop] && (
-								<img src={`${IMAGE_BASE_URL}/w780${selectedImages[Type.Backdrop]}`} alt="Backdrop" />
-							)}
-							{selectedImages[Type.Logo] && (
-								<img
-									className="logo"
-									src={`${IMAGE_BASE_URL}/w500${selectedImages[Type.Logo]}`}
-									alt="Logo"
-								/>
-							)}
-						</S.Backdrop>
-					</S.Preview>
+					<ImagePicker images={images} selected={selectedImages} onChange={handleImageChange} />
 
-					<Tabs value={activeTab} onChange={(_, tab: Type) => setActiveTab(tab)}>
-						<Tab value={Type.Backdrop} label="Backdrop" />
-						<Tab value={Type.Logo} label="Logo" />
-						<Tab value={Type.Poster} label="Poster" />
-					</Tabs>
-					<ImagesList
-						isHidden={activeTab !== Type.Backdrop}
-						images={images?.backdrops}
-						selectedItem={selectedImages[Type.Backdrop]}
-						type={Type.Backdrop}
-						onChange={handleImageChange}
-					/>
-					<ImagesList
-						isHidden={activeTab !== Type.Logo}
-						images={images?.logos}
-						selectedItem={selectedImages[Type.Logo]}
-						type={Type.Logo}
-						onChange={handleImageChange}
-					/>
-					<ImagesList
-						isHidden={activeTab !== Type.Poster}
-						images={images?.posters}
-						selectedItem={selectedImages[Type.Poster]}
-						type={Type.Poster}
-						onChange={handleImageChange}
-					/>
-
-					<Box sx={{display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 2}}>
-						<Button variant="contained" color="warning" disabled={isSaving} onClick={handleBack}>
-							Back
-						</Button>
-						<Button variant="contained" color="info" disabled={isSaving || !images} onClick={handleSave}>
-							Save
-						</Button>
-					</Box>
+					<div className={styles.actions}>
+						<Button variant="secondary" disabled={isSaving} onClick={handleBack}>Back</Button>
+						<Button disabled={isSaving || !images} onClick={handleSave}>Save</Button>
+					</div>
 				</>
 			)}
 		</>

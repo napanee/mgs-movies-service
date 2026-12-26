@@ -1,8 +1,9 @@
-import {CircularProgress as MuiCircularProgress} from '@mui/material';
 import {ReactNode, useEffect, useState} from 'react';
 import {Navigate} from 'react-router-dom';
 
-import * as S from './styles';
+import Spinner from '@components/ui/Spinner/Spinner';
+
+import styles from './RequireAuth.module.scss';
 
 
 type Status = 'loading' | 'authenticated' | 'anonymous';
@@ -17,7 +18,7 @@ const RequireAuth = ({children}: {children: ReactNode}) => {
 	}, []);
 
 	if (status === 'loading') {
-		return <S.Page><MuiCircularProgress /></S.Page>;
+		return <div className={styles.page}><Spinner /></div>;
 	}
 
 	return status === 'authenticated' ? children : <Navigate to="/login" replace />;

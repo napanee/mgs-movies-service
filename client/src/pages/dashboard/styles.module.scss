@@ -1,0 +1,64 @@
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 16px;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	padding: 20px;
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	gap: 20px;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.actions {
+	display: flex;
+	gap: 8px;
+}
+
+.icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	background-color: var(--color-surface-raised);
+	border-radius: var(--radius-small);
+	color: var(--type-color);
+}
+
+.label {
+	color: var(--color-text-muted);
+	font-size: 14px;
+}
+
+.count {
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.movie {
+	--type-color: var(--color-movie);
+}
+
+.genre {
+	--type-color: var(--color-genre);
+}
+
+.actor {
+	--type-color: var(--color-actor);
+}
+
+.director {
+	--type-color: var(--color-director);
+}

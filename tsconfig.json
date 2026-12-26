@@ -24,10 +24,7 @@
       "@utils/*": ["server/src/utils/*"],
       "@auth/*": ["client/src/auth/*"],
       "@pages/*": ["client/src/pages/*"],
-      "@components/*": ["client/src/components/*"],
-      "@generic/*": ["client/src/generic/*"],
-      "@hooks/*": ["client/src/hooks/*"],
-      "@stores/*": ["client/src/stores/*"]
+      "@components/*": ["client/src/components/*"]
     }
   },
   "include": ["**/*.js", "**/*.ts", "**/*.tsx"],

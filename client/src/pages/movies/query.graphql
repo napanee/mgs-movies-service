@@ -2,12 +2,11 @@ query getMovies($limit: Int, $offset: Int) {
 	movies(limit: $limit, offset: $offset, order: TITLE_ASC) {
 		edges {
 			node {
-				...movieNode
+				id
+				backdropUrl
+				logoUrl
+				title
 			}
-		}
-		pageInfo {
-			hasNextPage
-			hasPreviousPage
 		}
 		totalCount
 	}

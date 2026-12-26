@@ -1,8 +1,8 @@
-import {Key as IconKey} from '@mui/icons-material';
-import {Typography as MuiTypography} from '@mui/material';
 import {ReactNode} from 'react';
 
-import * as S from './styles';
+import Icon from '@components/ui/Icon/Icon';
+
+import styles from './AuthCard.module.scss';
 
 
 type AuthCardProps = {
@@ -13,14 +13,14 @@ type AuthCardProps = {
 
 const AuthCard = ({title, description, children}: AuthCardProps) => {
 	return (
-		<S.Page>
-			<S.Card elevation={3}>
-				<IconKey color="primary" fontSize="large" />
-				<MuiTypography variant="h4" component="h1">{title}</MuiTypography>
-				<MuiTypography color="text.secondary">{description}</MuiTypography>
+		<div className={styles.page}>
+			<div className={styles.card}>
+				<div className={styles.icon}><Icon name="key" size={28} /></div>
+				<h1 className={styles.title}>{title}</h1>
+				<p className={styles.description}>{description}</p>
 				{children}
-			</S.Card>
-		</S.Page>
+			</div>
+		</div>
 	);
 };
 

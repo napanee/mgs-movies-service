@@ -1,4 +1,3 @@
-import {Alert as MuiAlert, Button as MuiButton} from '@mui/material';
 import {PublicKeyCredentialCreationOptionsJSON, startRegistration} from '@simplewebauthn/browser';
 import {useState} from 'react';
 import {useNavigate} from 'react-router-dom';
@@ -6,6 +5,8 @@ import {useNavigate} from 'react-router-dom';
 import {getErrorMessage} from '@auth/getErrorMessage';
 import {post} from '@auth/post';
 import AuthCard from '@components/auth/AuthCard';
+import Alert from '@components/ui/Alert/Alert';
+import Button from '@components/ui/Button/Button';
 
 
 // The setup link carries the token in the fragment, so it never reaches server logs.
@@ -39,11 +40,11 @@ const Setup = () => {
 			description="Insert your YubiKey, choose a PIN if asked, and touch the key to register it."
 		>
 			{(!token || error) && (
-				<MuiAlert severity="error" sx={{width: '100%'}}>{error ?? 'The setup link is incomplete.'}</MuiAlert>
+				<Alert>{error ?? 'The setup link is incomplete.'}</Alert>
 			)}
-			<MuiButton variant="contained" size="large" fullWidth disabled={!token || isPending} onClick={handleClick}>
+			<Button size="large" fullWidth disabled={!token || isPending} onClick={handleClick}>
 				{isPending ? 'Waiting for YubiKey…' : 'Register YubiKey'}
-			</MuiButton>
+			</Button>
 		</AuthCard>
 	);
 };

@@ -1,6 +1,6 @@
 extends:
   - stylelint-config-recommended
-customSyntax: postcss-styled-syntax
+customSyntax: postcss-scss
 plugins:
   - stylelint-order
   - stylelint-declaration-strict-value

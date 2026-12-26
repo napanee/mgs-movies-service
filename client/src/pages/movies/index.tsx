@@ -1,46 +1,54 @@
 import {useQuery} from '@apollo/client/react';
-import {Grid} from '@mui/material';
-import {ChangeEvent} from 'react';
+import {useSearchParams} from 'react-router-dom';
 
-import Item from '@components/movies/item';
-import {Pagination} from '@generic/index';
-import {useLocationQuery} from '@hooks/useLocationQuery';
+import Button from '@components/ui/Button/Button';
+import Icon from '@components/ui/Icon/Icon';
+import Pagination from '@components/ui/Pagination/Pagination';
 
 import {GetMoviesDocument} from './query.helper';
+import styles from './styles.module.scss';
 
 
-const PAGE_COUNT = 48;
+const PAGE_SIZE = 48;
 
 const Movies = () => {
-	const locationQuery = useLocationQuery();
-	const page = parseInt(locationQuery.get('page') || '1', 10);
-	const {loading: isLoading, data, fetchMore} = useQuery(GetMoviesDocument, {
-		fetchPolicy: 'cache-first',
-		variables: {
-			limit: PAGE_COUNT,
-			offset: (page - 1) * PAGE_COUNT,
-		},
+	const [searchParams] = useSearchParams();
+	const page = Math.max(parseInt(searchParams.get('page') ?? '1', 10) || 1, 1);
+	const {data} = useQuery(GetMoviesDocument, {
+		variables: {limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE},
 	});
-	const count = Math.ceil((data?.movies.totalCount || 1) / PAGE_COUNT);
-	const items = data?.movies.edges.map(({node}) => (<Item key={node.id} movie={node} />));
-
-	const onChange = (_: ChangeEvent, page: number) => {
-		const offset = (page - 1) * PAGE_COUNT;
-
-		fetchMore({variables: {offset}});
-	};
+	const pageCount = Math.max(Math.ceil((data?.movies.totalCount ?? 0) / PAGE_SIZE), 1);
 
 	return (
 		<>
-			<h1>Movies</h1>
+			<div className={styles.header}>
+				<h1>Movies</h1>
+				<Button to="/movies/add">
+					<Icon name="plus" size={16} />
+					Add movie
+				</Button>
+			</div>
 
-			<Grid container spacing={2} sx={{mb: 2}}>
-				{!isLoading && items}
-			</Grid>
+			<div className={styles.grid}>
+				{data?.movies.edges.map(({node}) => (
+					<article key={node.id} className={styles.card}>
+						<div className={styles.image}>
+							{node.backdropUrl && <img src={node.backdropUrl} alt={node.title} loading="lazy" />}
+							{node.logoUrl && (
+								<img
+									className={styles.logo}
+									src={node.logoUrl}
+									alt={`${node.title} logo`}
+									loading="lazy"
+								/>
+							)}
+						</div>
+						<h2 className={styles.title}>{node.title}</h2>
+					</article>
+				))}
+			</div>
 
-			<Grid container sx={{justifyContent: 'center'}}>
-				<Pagination count={count} page={page} path="/movies" onChange={onChange} />
-			</Grid>
+			<Pagination page={page} pageCount={pageCount} path="/movies" />
 		</>
 	);
 };
