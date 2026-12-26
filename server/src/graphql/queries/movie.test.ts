@@ -35,6 +35,7 @@ const movieList = [...Array(10)].map((_, index): MovieNode => ({
 	titleOriginal: `Foo${index}`,
 	tmdb: 1,
 	backdropUrl: null,
+	isStaged: false,
 	logoUrl: null,
 	posterUrl: null,
 	overview: null,
@@ -145,6 +146,20 @@ describe('The movie query', () => {
 
 		expect(MovieResolver.prototype.list).toHaveBeenCalledTimes(1);
 		expect(mockFn).toHaveBeenCalledWith({limit, offset, order: [['runtime', 'DESC']]});
+
+		mockFn.mockRestore();
+	});
+
+	test('should filter movies by the staged flag', async () => {
+		type ListSpy = (args: FindAndCountOptions) => Promise<MovieConnection>;
+
+		const mockFn = jest.spyOn(MovieResolver.prototype, 'list') as unknown as jest.MockedFunction<ListSpy>;
+
+		mockFn.mockResolvedValue({edges: [], pageInfo: {hasNextPage: false, hasPreviousPage: false}, totalCount: 0});
+
+		await request.post('/graphql').send({query: '{movies(filter: STAGED) {totalCount}}'});
+
+		expect(mockFn).toHaveBeenCalledWith(expect.objectContaining({where: {isStaged: true}}));
 
 		mockFn.mockRestore();
 	});

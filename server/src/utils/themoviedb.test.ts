@@ -152,6 +152,12 @@ describe('The image saver', () => {
 		expect(result).toEqual(expectedResponse);
 	});
 
+	test('should return null for an empty person imdb id', async () => {
+		fetch.mockResponse(JSON.stringify({id: 1, imdb_id: '', name: 'name'}), {status: 200});
+
+		await expect(fetchPerson(1)).resolves.toMatchObject({imdb: null});
+	});
+
 	test('should return imdb data', async () => {
 		const responseValue = {
 			movie_results: [

@@ -61,3 +61,39 @@
 	font-size: 15px;
 	font-weight: 600;
 }
+
+.filters {
+	display: flex;
+	margin-bottom: 16px;
+	border-bottom: 1px solid var(--color-border);
+	gap: 4px;
+}
+
+.filter {
+	padding: 10px 16px;
+	border-bottom: 2px solid transparent;
+	color: var(--color-text-muted);
+	font-weight: 600;
+	text-decoration: none;
+
+	&:hover {
+		color: var(--color-text);
+	}
+}
+
+.activeFilter {
+	color: var(--color-text);
+	border-bottom-color: var(--color-accent);
+}
+
+.badge {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	padding: 2px 8px;
+	background-color: var(--color-accent);
+	border-radius: var(--radius-small);
+	color: var(--color-on-accent);
+	font-size: 12px;
+	font-weight: 700;
+}

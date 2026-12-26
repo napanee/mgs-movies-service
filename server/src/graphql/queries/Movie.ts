@@ -38,6 +38,9 @@ export const MoviesFilterEnumType = new GraphQLEnumType({
 		STAGEABLE: {
 			value: 'stageable',
 		},
+		STAGED: {
+			value: 'staged',
+		},
 	},
 });
 
@@ -93,6 +96,9 @@ class MovieQuery {
 					} as WhereOptions<MovieAttributes>;
 				}
 
+				if (args.filter === MoviesFilterEnumType.getValue('STAGED')?.value) {
+					options.where = {isStaged: true} as WhereOptions<MovieAttributes>;
+				}
 
 				return this.resolver.list(options);
 			},

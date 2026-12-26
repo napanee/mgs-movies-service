@@ -1,8 +1,9 @@
-query getMovies($limit: Int, $offset: Int) {
-	movies(limit: $limit, offset: $offset, order: TITLE_ASC) {
+query getMovies($limit: Int, $offset: Int, $filter: MoviesFilterEnum) {
+	movies(limit: $limit, offset: $offset, order: TITLE_ASC, filter: $filter) {
 		edges {
 			node {
 				id
+				isStaged
 				backdropUrl
 				logoUrl
 				title

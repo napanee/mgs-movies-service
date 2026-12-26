@@ -31,6 +31,7 @@ export interface MovieAttributes {
 	backdrop: string | null;
 	id: number;
 	imdb: string;
+	isStaged: boolean;
 	logo: string | null;
 	overview: string | null;
 	poster: string | null;
@@ -41,7 +42,7 @@ export interface MovieAttributes {
 	tmdb: number;
 }
 
-type OptionalAttributes = 'backdrop'|'id'|'logo'|'overview'|'poster'|'runtime';
+type OptionalAttributes = 'backdrop'|'id'|'isStaged'|'logo'|'overview'|'poster'|'runtime';
 
 export type MovieInput = Optional<MovieAttributes, OptionalAttributes>;
 
@@ -101,6 +102,11 @@ const attributes: ModelAttributes = {
 				msg: 'This field cannot be empty.',
 			},
 		},
+	},
+	isStaged: {
+		allowNull: false,
+		defaultValue: false,
+		type: DataTypes.BOOLEAN,
 	},
 	tmdb: {
 		allowNull: false,
@@ -167,6 +173,7 @@ class Movie extends Model<MovieAttributes, MovieInput> implements MovieAttribute
 	declare backdrop: string | null;
 	declare id: number;
 	declare imdb: string;
+	declare isStaged: boolean;
 	declare logo: string | null;
 	declare overview: string | null;
 	declare poster: string | null;

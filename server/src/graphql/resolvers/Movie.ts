@@ -120,7 +120,7 @@ class MovieController {
 		};
 	}
 
-	async update({id, input: {backdrop, logo, poster}}: MutationMovieUpdateArgs) {
+	async update({id, input: {backdrop, isStaged, logo, poster}}: MutationMovieUpdateArgs) {
 		const movieModel = await Movie.findByPk(id);
 
 		if (!movieModel) {
@@ -143,6 +143,10 @@ class MovieController {
 
 		if (poster) {
 			movieModel.poster = poster;
+		}
+
+		if (typeof isStaged === 'boolean') {
+			movieModel.isStaged = isStaged;
 		}
 
 		const newMovieModel = await movieModel.save();

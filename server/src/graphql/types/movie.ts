@@ -73,6 +73,9 @@ export const movieNode: GraphQLObjectType = new GraphQLObjectType({
 		overview: {
 			type: GraphQLString,
 		},
+		isStaged: {
+			type: new GraphQLNonNull(GraphQLBoolean),
+		},
 		backdropUrl: {
 			type: GraphQLString,
 		},
@@ -185,6 +188,9 @@ export const movieRefetchPayload: GraphQLObjectType = new GraphQLObjectType({
 export const movieUpdateInput: GraphQLInputObjectType = new GraphQLInputObjectType({
 	name: 'movieUpdateInput',
 	fields: () => ({
+		isStaged: {
+			type: GraphQLBoolean,
+		},
 		backdrop: {
 			type: GraphQLString,
 		},

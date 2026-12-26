@@ -177,7 +177,8 @@ export function fetchMovieCredits(id: number): Promise<CamelCasedProperties<IMov
 export function fetchPerson(id: number) {
 	return __fetch<PersonType>(`person/${id}?language=de`)
 		.then(({id: tmdb, imdbId: imdb, profilePath: image, biography, birthday, deathday, name, placeOfBirth}) => {
-			return {tmdb, imdb, image, biography, birthday, deathday, name, placeOfBirth};
+			// TMDB sends an empty string for people without an IMDb id, the model only accepts null for "no value".
+			return {tmdb, imdb: imdb || null, image, biography, birthday, deathday, name, placeOfBirth};
 		});
 }
 

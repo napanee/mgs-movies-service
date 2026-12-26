@@ -17,6 +17,7 @@ const movieList = [...Array(10)].map((_, index): MovieNode => ({
 	titleOriginal: `Foo${index}`,
 	tmdb: 1,
 	backdropUrl: null,
+	isStaged: false,
 	logoUrl: null,
 	posterUrl: null,
 	overview: null,

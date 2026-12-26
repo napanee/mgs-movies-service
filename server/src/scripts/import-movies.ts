@@ -72,7 +72,14 @@ const main = async () => {
 		} catch (error) {
 			failed.push(`tmdb ${tmdb}: ${(error as Error).message}`);
 			// Remove a half created movie, so a rerun creates it again.
-			await Movie.destroy({where: {tmdb}});
+			const halfCreated = await Movie.findOne({where: {tmdb}});
+
+			if (halfCreated) {
+				// The join rows reference the movie and block the delete otherwise.
+				await halfCreated.removeGenres();
+				await halfCreated.removePeople();
+				await halfCreated.destroy();
+			}
 		}
 	}
 

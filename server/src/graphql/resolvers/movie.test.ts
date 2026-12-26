@@ -258,6 +258,16 @@ describe('The movie resolver', () => {
 			expect(result.movie?.backdrop).toBe('mo/20222/new-backdrop');
 		});
 
+		test('should update the staged flag', async () => {
+			const staged = await movieResolver.update({id: 1, input: {isStaged: true}});
+
+			expect(staged.movie?.isStaged).toBe(true);
+
+			const unstaged = await movieResolver.update({id: 1, input: {isStaged: false}});
+
+			expect(unstaged.movie?.isStaged).toBe(false);
+		});
+
 		test('should update poster', async () => {
 			const expectedResponse = {
 				ok: true,

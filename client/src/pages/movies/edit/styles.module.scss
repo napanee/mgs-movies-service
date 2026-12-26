@@ -22,3 +22,17 @@
 	margin-top: 24px;
 	gap: 8px;
 }
+
+.toggle {
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	margin-bottom: 16px;
+	gap: 8px;
+
+	input {
+		width: 18px;
+		height: 18px;
+		accent-color: var(--color-accent);
+	}
+}

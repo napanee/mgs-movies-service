@@ -23,6 +23,7 @@
       "@graphql/*": ["server/src/graphql/*"],
       "@utils/*": ["server/src/utils/*"],
       "@auth/*": ["client/src/auth/*"],
+      "@client/*": ["client/src/*"],
       "@pages/*": ["client/src/pages/*"],
       "@components/*": ["client/src/components/*"]
     }

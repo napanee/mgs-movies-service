@@ -20,10 +20,14 @@ const MovieEdit = () => {
 	const {data, loading: isLoading} = useQuery(GetMovieDocument, {variables: {id}, skip: Number.isNaN(id)});
 	const [images, setImages] = useState<MovieImagesResultType>();
 	const [selectedImages, setSelectedImages] = useState<SelectedImages>({});
+	const [isStaged, setIsStaged] = useState<boolean>();
 	const [error, setError] = useState<string>();
 	const [movieUpdate, {loading: isSaving}] = useMutation(MovieUpdateDocument);
 	const movie = data?.movie;
 	const tmdb = movie?.tmdb;
+	const isStagedChecked = isStaged ?? movie?.isStaged ?? false;
+	const hasStagedChange = isStaged !== undefined && isStaged !== movie?.isStaged;
+	const hasChanges = Object.keys(selectedImages).length > 0 || hasStagedChange;
 
 	useEffect(() => {
 		if (!tmdb) {
@@ -44,7 +48,14 @@ const MovieEdit = () => {
 		setError(undefined);
 
 		try {
-			const {data: result} = await movieUpdate({variables: {id, input: selectedImages}});
+			const {data: result} = await movieUpdate({
+				variables: {id, input: {...selectedImages, isStaged}},
+				// The staged list changes with the flag, so cached list pages are stale.
+				update(cache) {
+					cache.evict({fieldName: 'movies'});
+					cache.gc();
+				},
+			});
 
 			if (result?.movieUpdate?.ok) {
 				navigate('/movies');
@@ -83,6 +94,15 @@ const MovieEdit = () => {
 						<p className={styles.summaryOverview}>{movie.overview}</p>
 					</div>
 
+					<label className={styles.toggle}>
+						<input
+							type="checkbox"
+							checked={isStagedChecked}
+							onChange={(event) => setIsStaged(event.target.checked)}
+						/>
+						Show on stage
+					</label>
+
 					<ImagePicker
 						images={images}
 						selected={selectedImages}
@@ -96,7 +116,7 @@ const MovieEdit = () => {
 
 					<div className={styles.actions}>
 						<Button to="/movies" variant="secondary">Cancel</Button>
-						<Button disabled={isSaving || Object.keys(selectedImages).length === 0} onClick={handleSave}>
+						<Button disabled={isSaving || !hasChanges} onClick={handleSave}>
 							Save
 						</Button>
 					</div>
