@@ -1,0 +1,12 @@
+query getMovie($id: Int!) {
+	movie(id: $id) {
+		id
+		backdropUrl
+		logoUrl
+		overview
+		posterUrl
+		releaseDate
+		title
+		tmdb
+	}
+}

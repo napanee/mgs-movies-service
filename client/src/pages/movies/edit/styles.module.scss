@@ -1,0 +1,24 @@
+.alert {
+	margin-bottom: 16px;
+}
+
+.summary {
+	margin-bottom: 16px;
+}
+
+.summaryTitle {
+	margin: 0 0 8px;
+	font-size: 22px;
+}
+
+.summaryOverview {
+	margin: 0;
+	color: var(--color-text-muted);
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 24px;
+	gap: 8px;
+}

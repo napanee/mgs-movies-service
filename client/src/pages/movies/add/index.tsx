@@ -2,13 +2,13 @@ import {useMutation} from '@apollo/client/react';
 import {FormEvent, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 
+import ImagePicker, {ImageType, SelectedImages} from '@components/movies/ImagePicker/ImagePicker';
 import Alert from '@components/ui/Alert/Alert';
 import Button from '@components/ui/Button/Button';
 
 // eslint-disable-next-line import-x/order
 import type {MovieImagesResultType, MovieSearchResultType} from '@utils/themoviedb';
 
-import ImagePicker, {ImageType, SelectedImages} from './ImagePicker';
 import {MovieCreateDocument} from './mutation.helper';
 import styles from './styles.module.scss';
 

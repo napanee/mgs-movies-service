@@ -18,10 +18,17 @@
 }
 
 .card {
+	display: block;
 	overflow: hidden;
 	background-color: var(--color-surface);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
+	color: inherit;
+	text-decoration: none;
+}
+
+.card:hover {
+	border-color: var(--color-accent);
 }
 
 .image {

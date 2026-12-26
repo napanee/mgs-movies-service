@@ -14,6 +14,8 @@ export enum ImageType {
 export type SelectedImages = {[key in ImageType]?: string};
 
 type ImagePickerProps = {
+	// Shown in the preview for types without a new selection.
+	currentUrls?: SelectedImages;
 	onChange: (type: ImageType, filePath: string) => void;
 	selected: SelectedImages;
 	images?: MovieImagesResultType;
@@ -27,7 +29,7 @@ const tabs = [
 	{type: ImageType.Poster, label: 'Poster', key: 'posters'},
 ] as const;
 
-const ImagePicker = ({images, selected, onChange}: ImagePickerProps) => {
+const ImagePicker = ({currentUrls = {}, images, selected, onChange}: ImagePickerProps) => {
 	const [activeType, setActiveType] = useState(ImageType.Backdrop);
 	const activeTab = tabs.find(({type}) => type === activeType)!;
 	const list = images?.[activeTab.key] ?? [];
@@ -36,18 +38,30 @@ const ImagePicker = ({images, selected, onChange}: ImagePickerProps) => {
 		<div>
 			<div className={styles.preview}>
 				<div className={styles.poster}>
-					{selected[ImageType.Poster] && (
-						<img src={`${IMAGE_BASE_URL}/w342${selected[ImageType.Poster]}`} alt="Poster" />
+					{(selected[ImageType.Poster] || currentUrls[ImageType.Poster]) && (
+						<img
+							src={selected[ImageType.Poster]
+								? `${IMAGE_BASE_URL}/w342${selected[ImageType.Poster]}`
+								: currentUrls[ImageType.Poster]}
+							alt="Poster"
+						/>
 					)}
 				</div>
 				<div className={styles.backdrop}>
-					{selected[ImageType.Backdrop] && (
-						<img src={`${IMAGE_BASE_URL}/w780${selected[ImageType.Backdrop]}`} alt="Backdrop" />
+					{(selected[ImageType.Backdrop] || currentUrls[ImageType.Backdrop]) && (
+						<img
+							src={selected[ImageType.Backdrop]
+								? `${IMAGE_BASE_URL}/w780${selected[ImageType.Backdrop]}`
+								: currentUrls[ImageType.Backdrop]}
+							alt="Backdrop"
+						/>
 					)}
-					{selected[ImageType.Logo] && (
+					{(selected[ImageType.Logo] || currentUrls[ImageType.Logo]) && (
 						<img
 							className={styles.logo}
-							src={`${IMAGE_BASE_URL}/w500${selected[ImageType.Logo]}`}
+							src={selected[ImageType.Logo]
+								? `${IMAGE_BASE_URL}/w500${selected[ImageType.Logo]}`
+								: currentUrls[ImageType.Logo]}
 							alt="Logo"
 						/>
 					)}

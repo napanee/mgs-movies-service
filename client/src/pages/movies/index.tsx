@@ -1,5 +1,5 @@
 import {useQuery} from '@apollo/client/react';
-import {useSearchParams} from 'react-router-dom';
+import {Link, useSearchParams} from 'react-router-dom';
 
 import Button from '@components/ui/Button/Button';
 import Icon from '@components/ui/Icon/Icon';
@@ -31,7 +31,7 @@ const Movies = () => {
 
 			<div className={styles.grid}>
 				{data?.movies.edges.map(({node}) => (
-					<article key={node.id} className={styles.card}>
+					<Link key={node.id} className={styles.card} to={`/movies/${node.id}/edit`}>
 						<div className={styles.image}>
 							{node.backdropUrl && <img src={node.backdropUrl} alt={node.title} loading="lazy" />}
 							{node.logoUrl && (
@@ -44,7 +44,7 @@ const Movies = () => {
 							)}
 						</div>
 						<h2 className={styles.title}>{node.title}</h2>
-					</article>
+					</Link>
 				))}
 			</div>
 

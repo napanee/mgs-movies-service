@@ -1,0 +1,109 @@
+import {useMutation, useQuery} from '@apollo/client/react';
+import {useEffect, useState} from 'react';
+import {useNavigate, useParams} from 'react-router-dom';
+
+import ImagePicker, {ImageType, SelectedImages} from '@components/movies/ImagePicker/ImagePicker';
+import Alert from '@components/ui/Alert/Alert';
+import Button from '@components/ui/Button/Button';
+
+// eslint-disable-next-line import-x/order
+import type {MovieImagesResultType} from '@utils/themoviedb';
+
+import {MovieUpdateDocument} from './mutation.helper';
+import {GetMovieDocument} from './query.helper';
+import styles from './styles.module.scss';
+
+
+const MovieEdit = () => {
+	const navigate = useNavigate();
+	const id = parseInt(useParams().id ?? '', 10);
+	const {data, loading: isLoading} = useQuery(GetMovieDocument, {variables: {id}, skip: Number.isNaN(id)});
+	const [images, setImages] = useState<MovieImagesResultType>();
+	const [selectedImages, setSelectedImages] = useState<SelectedImages>({});
+	const [error, setError] = useState<string>();
+	const [movieUpdate, {loading: isSaving}] = useMutation(MovieUpdateDocument);
+	const movie = data?.movie;
+	const tmdb = movie?.tmdb;
+
+	useEffect(() => {
+		if (!tmdb) {
+			return;
+		}
+
+		fetch(`/tmdb/movies/${tmdb}/images`, {credentials: 'include'})
+			.then((response) => response.ok ? response.json() : Promise.reject(new Error(response.statusText)))
+			.then(setImages)
+			.catch((imagesError: Error) => setError(`Loading images failed: ${imagesError.message}`));
+	}, [tmdb]);
+
+	const handleImageChange = (type: ImageType, filePath: string) => {
+		setSelectedImages({...selectedImages, [type]: filePath});
+	};
+
+	const handleSave = async () => {
+		setError(undefined);
+
+		try {
+			const {data: result} = await movieUpdate({variables: {id, input: selectedImages}});
+
+			if (result?.movieUpdate?.ok) {
+				navigate('/movies');
+
+				return;
+			}
+
+			setError(result?.movieUpdate?.errors?.map(({message}) => message).join(' ') || 'Saving failed.');
+		} catch (saveError) {
+			setError(`Saving failed: ${(saveError as Error).message}`);
+		}
+	};
+
+	if (!isLoading && !movie) {
+		return (
+			<>
+				<h1>Edit movie</h1>
+				<Alert>Movie not found.</Alert>
+			</>
+		);
+	}
+
+	return (
+		<>
+			<h1>Edit movie</h1>
+
+			{error && <div className={styles.alert}><Alert>{error}</Alert></div>}
+
+			{movie && (
+				<>
+					<div className={styles.summary}>
+						<h2 className={styles.summaryTitle}>
+							{movie.title}
+							{movie.releaseDate && ` (${movie.releaseDate.substring(0, 4)})`}
+						</h2>
+						<p className={styles.summaryOverview}>{movie.overview}</p>
+					</div>
+
+					<ImagePicker
+						images={images}
+						selected={selectedImages}
+						currentUrls={{
+							[ImageType.Backdrop]: movie.backdropUrl ?? undefined,
+							[ImageType.Logo]: movie.logoUrl ?? undefined,
+							[ImageType.Poster]: movie.posterUrl ?? undefined,
+						}}
+						onChange={handleImageChange}
+					/>
+
+					<div className={styles.actions}>
+						<Button to="/movies" variant="secondary">Cancel</Button>
+						<Button disabled={isSaving || Object.keys(selectedImages).length === 0} onClick={handleSave}>
+							Save
+						</Button>
+					</div>
+				</>
+			)}
+		</>
+	);
+};
+
+export default MovieEdit;
