@@ -66,5 +66,8 @@ RUN mkdir -p /app/web/media && chown -R $CONTAINER_USER:$CONTAINER_USER /app/web
 ARG BUILD
 ENV BUILD=$BUILD
 
+# Also applies to `docker compose exec`, which skips the entrypoint.
+USER $CONTAINER_USER
+
 ENTRYPOINT ["/app/entrypoint.sh"]
 CMD ["sh", "-c", "node_modules/.bin/sequelize db:migrate && exec node dist/src/server.js"]
