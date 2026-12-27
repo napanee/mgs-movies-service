@@ -9,6 +9,7 @@ import {MEDIA_ROOT, MEDIA_URL, STATIC_ROOT, STATIC_URL} from './config';
 import dbInit from './db/init';
 import routerAuth from './routes/auth';
 import routerGraphql from './routes/graphql';
+import routerMedia, {MEDIA_CACHE_OPTIONS} from './routes/media';
 import routerTmdb from './routes/tmdb';
 
 
@@ -49,7 +50,7 @@ app.use(cors(corsOptions));
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
-app.use(MEDIA_URL, express.static(MEDIA_ROOT));
+app.use(MEDIA_URL, express.static(MEDIA_ROOT, MEDIA_CACHE_OPTIONS), routerMedia);
 app.use(STATIC_URL, express.static(STATIC_ROOT));
 app.get('/health', (_req, res) => {
 	res.json({status: 'ok'});

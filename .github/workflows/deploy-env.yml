@@ -21,13 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Copy compose file to server
+      - name: Copy compose and nginx files to server
         uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: deployment/compose.yaml
+          source: deployment/compose.yaml,deployment/nginx
           target: ${{ inputs.target }}
           strip_components: 1
 
@@ -67,4 +67,5 @@ jobs:
             echo "$CR_TOKEN" | docker login ghcr.io -u "$CR_USER" --password-stdin
             docker compose pull app
             docker compose up -d --remove-orphans
+            docker compose exec -T nginx nginx -s reload
             docker logout ghcr.io
