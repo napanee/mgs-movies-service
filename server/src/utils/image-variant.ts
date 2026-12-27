@@ -1,15 +1,17 @@
 import {readdir, rename, rm} from 'fs/promises';
 import path from 'path';
 
-import sharp from 'sharp';
+import sharp, {ResizeOptions} from 'sharp';
 
 import {MEDIA_ROOT} from '../config';
 
 
 export const IMAGE_WIDTHS = [342, 500, 780, 1280, 1920];
+// Center crops in portrait format for backdrops on phones.
+export const IMAGE_CROPS = ['480x720', '720x1080'];
 
-// e.g. 28/1f36c/f071c02ce09f8edffb6452c4862acb79_w780.webp
-const VARIANT_PATTERN = /^([0-9a-f]{2}\/[0-9a-f]{5}\/[0-9a-f]{32})_w(\d+)\.webp$/;
+// e.g. 28/1f36c/f071c02ce09f8edffb6452c4862acb79_w780.webp or ..._720x1080.webp
+const VARIANT_PATTERN = /^([0-9a-f]{2}\/[0-9a-f]{5}\/[0-9a-f]{32})_(w\d+|\d+x\d+)\.webp$/;
 const SOURCE_EXTENSIONS = ['.jpg', '.jpeg', '.png'];
 const pendingVariants = new Map<string, Promise<string | null>>();
 
@@ -35,7 +37,23 @@ const findSource = async (basePath: string) => {
 	return sourceName ? path.join(directory, sourceName) : null;
 };
 
-const renderVariant = async (variantPath: string, basePath: string, width: number) => {
+const getResizeOptions = (size: string): ResizeOptions | null => {
+	if (size.startsWith('w')) {
+		const width = Number(size.slice(1));
+
+		return IMAGE_WIDTHS.includes(width) ? {width, withoutEnlargement: true} : null;
+	}
+
+	if (IMAGE_CROPS.includes(size)) {
+		const [width, height] = size.split('x').map(Number);
+
+		return {width, height, fit: 'cover', withoutEnlargement: true};
+	}
+
+	return null;
+};
+
+const renderVariant = async (variantPath: string, basePath: string, resizeOptions: ResizeOptions) => {
 	const sourceFile = await findSource(basePath);
 
 	if (!sourceFile) {
@@ -48,7 +66,7 @@ const renderVariant = async (variantPath: string, basePath: string, width: numbe
 
 	try {
 		await sharp(sourceFile)
-			.resize({width, withoutEnlargement: true})
+			.resize(resizeOptions)
 			.webp({quality: 70})
 			.toFile(tempFile);
 		await rename(tempFile, targetFile);
@@ -60,7 +78,7 @@ const renderVariant = async (variantPath: string, basePath: string, width: numbe
 	return targetFile;
 };
 
-// Returns the absolute file path, or null for unknown paths, widths or originals.
+// Returns the absolute file path, or null for unknown paths, sizes or originals.
 export const createImageVariant = (variantPath: string): Promise<string | null> => {
 	const match = VARIANT_PATTERN.exec(variantPath);
 
@@ -68,17 +86,17 @@ export const createImageVariant = (variantPath: string): Promise<string | null> 
 		return Promise.resolve(null);
 	}
 
-	const [, basePath, widthValue] = match;
-	const width = Number(widthValue);
+	const [, basePath, size] = match;
+	const resizeOptions = getResizeOptions(size);
 
-	if (!IMAGE_WIDTHS.includes(width)) {
+	if (!resizeOptions) {
 		return Promise.resolve(null);
 	}
 
 	let pendingVariant = pendingVariants.get(variantPath);
 
 	if (!pendingVariant) {
-		pendingVariant = renderVariant(variantPath, basePath, width)
+		pendingVariant = renderVariant(variantPath, basePath, resizeOptions)
 			.finally(() => pendingVariants.delete(variantPath));
 		pendingVariants.set(variantPath, pendingVariant);
 	}

@@ -16,7 +16,8 @@ The nginx container proxies to the app and serves `/media/` directly from the me
 The app stores the TMDB original. Clients request WebP variants as `<name>_w<width>.webp` next to the original,
 e.g. `/media/28/1f36c/f071c02ce09f8edffb6452c4862acb79_w780.webp`. If the file does not exist, nginx passes the
 request to the app, which creates it with sharp, saves it in the volume and returns it. Allowed widths are
-`IMAGE_WIDTHS` in `server/src/utils/image-variant.ts`; other widths return 404. Images are never enlarged.
+`IMAGE_WIDTHS` in `server/src/utils/image-variant.ts`. Center crops `<name>_<width>x<height>.webp` (portrait
+backdrops for phones) are limited to `IMAGE_CROPS`. Other sizes return 404. Images are never enlarged.
 All media files are sent with `Cache-Control: public, max-age=31536000, immutable`.
 
 ## One-time setup

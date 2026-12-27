@@ -20,7 +20,7 @@ describe('The image variant creator', () => {
 	beforeEach(async () => {
 		rmSync(MEDIA_ROOT, {force: true, recursive: true});
 		mkdirSync(path.join(MEDIA_ROOT, directory), {recursive: true});
-		await sharp({create: {width: 1000, height: 500, channels: 3, background: '#336699'}})
+		await sharp({create: {width: 1600, height: 800, channels: 3, background: '#336699'}})
 			.jpeg()
 			.toFile(path.join(MEDIA_ROOT, directory, `${baseName}.jpg`));
 	});
@@ -39,11 +39,20 @@ describe('The image variant creator', () => {
 		expect(metadata.height).toBe(250);
 	});
 
+	test('should create a portrait crop', async () => {
+		const result = await createImageVariant(`${directory}/${baseName}_480x720.webp`);
+		const metadata = await sharp(result!).metadata();
+
+		expect(metadata.format).toBe('webp');
+		expect(metadata.width).toBe(480);
+		expect(metadata.height).toBe(720);
+	});
+
 	test('should not enlarge the original', async () => {
 		const result = await createImageVariant(`${directory}/${baseName}_w1920.webp`);
 		const metadata = await sharp(result!).metadata();
 
-		expect(metadata.width).toBe(1000);
+		expect(metadata.width).toBe(1600);
 	});
 
 	test('should create a variant only once for parallel requests', async () => {
@@ -60,6 +69,7 @@ describe('The image variant creator', () => {
 
 	test.each([
 		['a width that is not allowed', `${directory}/${baseName}_w501.webp`],
+		['a crop that is not allowed', `${directory}/${baseName}_480x721.webp`],
 		['another format', `${directory}/${baseName}_w500.png`],
 		['a path outside the media folder', `../${directory}/${baseName}_w500.webp`],
 		['a missing original', `${directory}/00000000000000000000000000000000_w500.webp`],
