@@ -49,7 +49,7 @@ const renderVariant = async (variantPath: string, basePath: string, width: numbe
 	try {
 		await sharp(sourceFile)
 			.resize({width, withoutEnlargement: true})
-			.webp({quality: 80})
+			.webp({quality: 70})
 			.toFile(tempFile);
 		await rename(tempFile, targetFile);
 	} catch (error) {
