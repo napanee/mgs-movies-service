@@ -97,7 +97,7 @@ export const movieNode: GraphQLObjectType = new GraphQLObjectType({
 							movieId: movie.id,
 						} as WhereOptions<MoviePeopleInput>,
 					},
-					order: [['movieData', 'order', 'asc']],
+					order: [[MoviePeople, 'order', 'asc']],
 				};
 
 				return personResolver.list(options, true);

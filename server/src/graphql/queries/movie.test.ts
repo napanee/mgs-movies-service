@@ -212,6 +212,7 @@ describe('The movie query', () => {
 		mockFnMovieResolver.mockResolvedValue(movieList.map((movie) => ({
 			...movie,
 			character: 'character',
+			department: 'actor',
 		})));
 		const expectedResponse = {
 			person: {
@@ -254,7 +255,7 @@ describe('The movie query', () => {
 			.spyOn(PersonResolver.prototype, 'get')
 			.mockResolvedValue(person as unknown as Person);
 
-		mockFnMovieResolver.mockResolvedValue(movieList.map((movie) => movie));
+		mockFnMovieResolver.mockResolvedValue(movieList.map((movie) => ({...movie, department: 'director'})));
 		const expectedResponse = {
 			person: {
 				name: person.name,

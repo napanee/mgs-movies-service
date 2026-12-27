@@ -87,7 +87,8 @@ const attributes: ModelAttributes = {
 	character: {
 		type: DataTypes.VIRTUAL,
 		get(this: Person): string | undefined {
-			return this.MoviePeople?.character;
+			// Filled when a query includes MoviePeople (hasMany, so an array).
+			return this.MoviePeople?.[0]?.character ?? undefined;
 		},
 	},
 	imageUrl: {
@@ -138,9 +139,9 @@ class Person extends Model<PersonAttributes, PersonInput> implements PersonAttri
 	declare countMovies: BelongsToManyCountAssociationsMixin;
 
 	declare readonly Movies: Array<Movie | null>;
-	declare readonly MoviePeople?: {
-		character?: string;
-	};
+	declare readonly MoviePeople?: Array<{
+		character?: string | null;
+	}>;
 	declare readonly character: string;
 	declare readonly imageUrl: string | null;
 

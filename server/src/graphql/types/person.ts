@@ -65,7 +65,7 @@ export const personNode: GraphQLObjectType = new GraphQLObjectType({
 				const options: FindAndCountOptions = {
 					include: {
 						model: MoviePeople,
-						attributes: ['character'],
+						attributes: ['character', 'department'],
 						where: {
 							personId: person.id,
 						} as WhereOptions<MoviePeopleInput>,

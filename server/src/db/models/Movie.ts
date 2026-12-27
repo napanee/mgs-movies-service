@@ -120,7 +120,14 @@ const attributes: ModelAttributes = {
 	character: {
 		type: DataTypes.VIRTUAL,
 		get(this: Movie): string | undefined {
-			return this.MoviePeople?.character;
+			// Filled when a query includes MoviePeople (hasMany, so an array).
+			return this.MoviePeople?.[0]?.character ?? undefined;
+		},
+	},
+	department: {
+		type: DataTypes.VIRTUAL,
+		get(this: Movie): string | undefined {
+			return this.MoviePeople?.[0]?.department;
 		},
 	},
 	backdropUrl: {
@@ -209,11 +216,13 @@ class Movie extends Model<MovieAttributes, MovieInput> implements MovieAttribute
 	declare countPeople: BelongsToManyCountAssociationsMixin;
 
 	declare readonly Genres?: Array<Genre>;
-	declare readonly MoviePeople?: {
-		character?: string;
-	};
+	declare readonly MoviePeople?: Array<{
+		character?: string | null;
+		department?: string;
+	}>;
 	declare readonly People?: Array<Person>;
 	declare readonly character: string;
+	declare readonly department: string | undefined;
 	declare readonly backdropUrl: string | null;
 	declare readonly logoUrl: string | null;
 	declare readonly posterUrl: string | null;
