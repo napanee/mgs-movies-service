@@ -2,6 +2,7 @@ import {FindAndCountOptions, FindOptions, Op} from 'sequelize';
 
 import Genre from '@models/Genre';
 import Movie, {MovieAttributes} from '@models/Movie';
+import MoviePeople from '@models/MoviePeople';
 import Person from '@models/Person';
 import {
 	MovieConnection,
@@ -95,6 +96,16 @@ class MovieController {
 
 			return movieModel.addGenre(genreModel);
 		}));
+		await this.addPeople(movieModel, people);
+
+		return {
+			movie: movieModel,
+			ok: !!movieModel,
+		};
+	}
+
+	// Inserts one row per credit. addPerson would overwrite the actor row of someone who also directs.
+	async addPeople(movieModel: Movie, people: Awaited<ReturnType<typeof fetchMovieCredits>>) {
 		// A person can be in cast and crew, so fetch each one only once.
 		const personIds = [...new Set(people.map(({tmdb}) => tmdb))];
 		const existingPeople = await Person.findAll({where: {tmdb: {[Op.in]: personIds}}});
@@ -110,14 +121,11 @@ class MovieController {
 			}));
 		}
 
-		for (const {tmdb, ...data} of people) {
-			await movieModel.addPerson(peopleByTmdb.get(tmdb)!, {through: {...data}});
-		}
-
-		return {
-			movie: movieModel,
-			ok: !!movieModel,
-		};
+		await MoviePeople.bulkCreate(people.map(({tmdb, ...data}) => ({
+			...data,
+			movieId: movieModel.id,
+			personId: peopleByTmdb.get(tmdb)!.id,
+		})));
 	}
 
 	async update({id, input: {backdrop, isStaged, logo, poster}}: MutationMovieUpdateArgs) {
@@ -170,8 +178,9 @@ class MovieController {
 			};
 		}
 
-		await movieModel.removeGenres();
-		await movieModel.removePeople();
+		// removeGenres()/removePeople() without arguments delete nothing (`IN (NULL)`).
+		await movieModel.setGenres([]);
+		await MoviePeople.destroy({where: {movieId: movieModel.id}});
 
 		const {genres, ...movieData} = await fetchMovieData(movieModel.tmdb);
 		const genreModels = await Genre.findAll({where: {tmdb: {[Op.in]: genres.map((genre) => genre.id)}}});
@@ -179,14 +188,7 @@ class MovieController {
 
 		await movieModel.update(movieData, {hooks: !!input?.withImages});
 		await movieModel.addGenres(genreModels);
-		await Promise.all(
-			people.map(async ({tmdb, ...data}) => {
-				const {tmdb: id, ...defaults} = await fetchPerson(tmdb);
-				const [personModel] = await Person.findOrCreate({where: {tmdb: id}, defaults: {...defaults, tmdb}});
-
-				await movieModel.addPerson(personModel, {through: {...data}});
-			})
-		);
+		await this.addPeople(movieModel, people);
 
 		return {
 			movie: movieModel,

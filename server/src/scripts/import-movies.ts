@@ -5,7 +5,7 @@
 //   production:   docker compose exec app node dist/src/scripts/import-movies.js
 
 import {sequelizeConnection} from '../db/connection';
-import {Movie} from '../db/models';
+import {Movie, MoviePeople} from '../db/models';
 import MovieResolver from '../graphql/resolvers/Movie';
 
 
@@ -76,8 +76,8 @@ const main = async () => {
 
 			if (halfCreated) {
 				// The join rows reference the movie and block the delete otherwise.
-				await halfCreated.removeGenres();
-				await halfCreated.removePeople();
+				await halfCreated.setGenres([]);
+				await MoviePeople.destroy({where: {movieId: halfCreated.id}});
 				await halfCreated.destroy();
 			}
 		}

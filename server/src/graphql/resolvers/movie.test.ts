@@ -1,7 +1,7 @@
 import {Sequelize} from 'sequelize';
 
 import {sequelizeConnection} from '@db/connection';
-import {Movie as ModelMovie, Person as ModelPerson} from '@db/models';
+import {Movie as ModelMovie, MoviePeople as ModelMoviePeople, Person as ModelPerson} from '@db/models';
 import {fetchImages, fetchMovieCredits, fetchMovieData, fetchPerson} from '@utils/index';
 
 import MovieController from './Movie';
@@ -210,6 +210,30 @@ describe('The movie resolver', () => {
 			await expect(result.movie.countPeople()).resolves.toBe(1);
 		});
 
+		test('should keep cast and director rows of the same person', async () => {
+			mockedFetchMovieData.mockResolvedValue({
+				...movieDataDefault,
+				tmdb: 6,
+				imdb: 'tt6',
+			});
+			mockedFetchMovieCredits.mockResolvedValue([
+				{creditId: 'a', department: 'actor', character: 'Hero', order: 0, tmdb: 1},
+				{creditId: 'd', department: 'director', tmdb: 1},
+			]);
+			mockedFetchImages.mockResolvedValue({backdrops: [], logos: [], posters: []});
+
+			const result = await movieResolver.create({tmdb: 6});
+			const rows = await ModelMoviePeople.findAll({
+				where: {movieId: result.movie!.id},
+				order: [['department', 'ASC']],
+			});
+
+			expect(rows.map(({character, department}) => ({character, department}))).toEqual([
+				{character: 'Hero', department: 'actor'},
+				{character: null, department: 'director'},
+			]);
+		});
+
 		test('should prefer the selected images over the first tmdb images', async () => {
 			mockedFetchMovieData.mockResolvedValue({
 				...movieDataDefault,
@@ -307,7 +331,7 @@ describe('The movie resolver', () => {
 				imdb: 'tt4',
 			});
 			mockedFetchMovieCredits.mockResolvedValue([
-				{creditId: '1', department: 'Foo', tmdb: 1},
+				{creditId: '1', department: 'Foo', tmdb: 3},
 			]);
 			mockedFetchPerson.mockResolvedValue({
 				...personDataDefault,
@@ -321,11 +345,16 @@ describe('The movie resolver', () => {
 			};
 
 			const result = await movieResolver.refetch({id: 1});
+			const rows = await ModelMoviePeople.findAll({where: {movieId: 1}});
 
 			expect(mockedFetchMovieData).toHaveBeenCalledTimes(1);
 			expect(mockedFetchMovieCredits).toHaveBeenCalledTimes(1);
 			expect(mockedFetchPerson).toHaveBeenCalledTimes(1);
 			expect(result).toEqual(expectedResponse);
+			// The old actor row from beforeAll is replaced.
+			expect(rows.map(({creditId, department}) => ({creditId, department}))).toEqual([
+				{creditId: '1', department: 'Foo'},
+			]);
 		});
 	});
 
