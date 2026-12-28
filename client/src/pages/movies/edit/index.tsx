@@ -109,6 +109,7 @@ const MovieEdit = () => {
 						currentUrls={{
 							[ImageType.Backdrop]: movie.backdropUrl ?? undefined,
 							[ImageType.Logo]: movie.logoUrl ?? undefined,
+							[ImageType.LogoBackdrop]: movie.logoBackdropUrl ?? undefined,
 							[ImageType.Poster]: movie.posterUrl ?? undefined,
 						}}
 						onChange={handleImageChange}

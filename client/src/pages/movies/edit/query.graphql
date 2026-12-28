@@ -3,6 +3,7 @@ query getMovie($id: Int!) {
 		id
 		isStaged
 		backdropUrl
+		logoBackdropUrl
 		logoUrl
 		overview
 		posterUrl

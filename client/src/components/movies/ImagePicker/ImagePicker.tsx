@@ -68,6 +68,16 @@ const ImagePicker = ({currentUrls = {}, images, selected, onChange}: ImagePicker
 						/>
 					)}
 				</div>
+				<div className={styles.backdrop}>
+					{(selected[ImageType.LogoBackdrop] || currentUrls[ImageType.LogoBackdrop]) && (
+						<img
+							src={selected[ImageType.LogoBackdrop]
+								? `${IMAGE_BASE_URL}/w780${selected[ImageType.LogoBackdrop]}`
+								: currentUrls[ImageType.LogoBackdrop]}
+							alt="Logo backdrop"
+						/>
+					)}
+				</div>
 			</div>
 
 			<div className={styles.tabs} role="tablist">

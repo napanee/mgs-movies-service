@@ -9,6 +9,7 @@ mutation movieUpdate($id: Int!, $input: movieUpdateInput!) {
 			id
 			isStaged
 			backdropUrl
+			logoBackdropUrl
 			logoUrl
 			posterUrl
 		}
