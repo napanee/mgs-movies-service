@@ -88,6 +88,7 @@ class MovieController {
 		await movieModel.update({
 			backdrop: input?.backdrop || images.backdrops[0]?.filePath,
 			logo: input?.logo || images.logos[0]?.filePath,
+			logoBackdrop: input?.logoBackdrop || images.logoBackdrops[0]?.filePath,
 			poster: input?.poster || images.posters[0]?.filePath,
 		});
 
@@ -128,7 +129,7 @@ class MovieController {
 		})));
 	}
 
-	async update({id, input: {backdrop, isStaged, logo, poster}}: MutationMovieUpdateArgs) {
+	async update({id, input: {backdrop, isStaged, logo, logoBackdrop, poster}}: MutationMovieUpdateArgs) {
 		const movieModel = await Movie.findByPk(id);
 
 		if (!movieModel) {
@@ -147,6 +148,10 @@ class MovieController {
 
 		if (logo) {
 			movieModel.logo = logo;
+		}
+
+		if (logoBackdrop) {
+			movieModel.logoBackdrop = logoBackdrop;
 		}
 
 		if (poster) {

@@ -33,6 +33,7 @@ export interface MovieAttributes {
 	imdb: string;
 	isStaged: boolean;
 	logo: string | null;
+	logoBackdrop: string | null;
 	overview: string | null;
 	poster: string | null;
 	releaseDate: string;
@@ -42,7 +43,7 @@ export interface MovieAttributes {
 	tmdb: number;
 }
 
-type OptionalAttributes = 'backdrop'|'id'|'isStaged'|'logo'|'overview'|'poster'|'runtime';
+type OptionalAttributes = 'backdrop'|'id'|'isStaged'|'logo'|'logoBackdrop'|'overview'|'poster'|'runtime';
 
 export type MovieInput = Optional<MovieAttributes, OptionalAttributes>;
 
@@ -94,6 +95,9 @@ const attributes: ModelAttributes = {
 	logo: {
 		type: DataTypes.STRING,
 	},
+	logoBackdrop: {
+		type: DataTypes.STRING,
+	},
 	imdb: {
 		allowNull: false,
 		type: DataTypes.STRING,
@@ -136,6 +140,12 @@ const attributes: ModelAttributes = {
 			return this.backdrop ? `${MEDIA_URL}${this.backdrop}` : null;
 		},
 	},
+	logoBackdropUrl: {
+		type: DataTypes.VIRTUAL,
+		get(this: Movie): string | null {
+			return this.logoBackdrop ? `${MEDIA_URL}${this.logoBackdrop}` : null;
+		},
+	},
 	logoUrl: {
 		type: DataTypes.VIRTUAL,
 		get(this: Movie): string | null {
@@ -168,6 +178,13 @@ const loadImages = async (movie: Movie) => {
 		movie.set('logo', logo);
 	}
 
+	if (movie.changed('logoBackdrop') && movie.logoBackdrop) {
+		const prefix = md5('movie/logo-backdrop').substring(0, 2);
+		const logoBackdrop = await saveImage(movie.logoBackdrop, `${prefix}/${hash}`);
+
+		movie.set('logoBackdrop', logoBackdrop);
+	}
+
 	if (movie.changed('poster') && movie.poster) {
 		const prefix = md5('movie/poster').substring(0, 2);
 		const poster = await saveImage(movie.poster, `${prefix}/${hash}`);
@@ -182,6 +199,7 @@ class Movie extends Model<MovieAttributes, MovieInput> implements MovieAttribute
 	declare imdb: string;
 	declare isStaged: boolean;
 	declare logo: string | null;
+	declare logoBackdrop: string | null;
 	declare overview: string | null;
 	declare poster: string | null;
 	declare releaseDate: string;
@@ -224,6 +242,7 @@ class Movie extends Model<MovieAttributes, MovieInput> implements MovieAttribute
 	declare readonly character: string;
 	declare readonly department: string | undefined;
 	declare readonly backdropUrl: string | null;
+	declare readonly logoBackdropUrl: string | null;
 	declare readonly logoUrl: string | null;
 	declare readonly posterUrl: string | null;
 

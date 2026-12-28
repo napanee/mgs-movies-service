@@ -79,6 +79,9 @@ export const movieNode: GraphQLObjectType = new GraphQLObjectType({
 		backdropUrl: {
 			type: GraphQLString,
 		},
+		logoBackdropUrl: {
+			type: GraphQLString,
+		},
 		logoUrl: {
 			type: GraphQLString,
 		},
@@ -195,6 +198,9 @@ export const movieUpdateInput: GraphQLInputObjectType = new GraphQLInputObjectTy
 			type: GraphQLString,
 		},
 		logo: {
+			type: GraphQLString,
+		},
+		logoBackdrop: {
 			type: GraphQLString,
 		},
 		poster: {

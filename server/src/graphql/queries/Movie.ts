@@ -1,6 +1,7 @@
 import {GraphQLEnumType, GraphQLInt, GraphQLNonNull, GraphQLString} from 'graphql';
 import {FindAndCountOptions, Op, WhereOptions} from 'sequelize';
 
+import Genre from '@models/Genre';
 import {MovieAttributes} from '@models/Movie';
 import {QueryMovieArgs, QueryMoviesArgs} from '@src/graphql-types';
 
@@ -29,6 +30,9 @@ export const MoviesOrderEnumType = new GraphQLEnumType({
 		RELEASE_DATE_DESC: {
 			value: ['releaseDate', 'DESC'],
 		},
+		CREATED_AT_DESC: {
+			value: ['createdAt', 'DESC'],
+		},
 	},
 });
 
@@ -40,6 +44,9 @@ export const MoviesFilterEnumType = new GraphQLEnumType({
 		},
 		STAGED: {
 			value: 'staged',
+		},
+		LOGO_BACKDROP: {
+			value: 'logoBackdrop',
 		},
 	},
 });
@@ -81,6 +88,9 @@ class MovieQuery {
 				filter: {
 					type: MoviesFilterEnumType,
 				},
+				genre: {
+					type: GraphQLString,
+				},
 			},
 			resolve: (_: unknown, args: QueryMoviesArgs) => {
 				const options: FindAndCountOptions<MovieAttributes> = {
@@ -98,6 +108,19 @@ class MovieQuery {
 
 				if (args.filter === MoviesFilterEnumType.getValue('STAGED')?.value) {
 					options.where = {isStaged: true} as WhereOptions<MovieAttributes>;
+				}
+
+				if (args.filter === MoviesFilterEnumType.getValue('LOGO_BACKDROP')?.value) {
+					options.where = {logoBackdrop: {[Op.not]: null}} as WhereOptions<MovieAttributes>;
+				}
+
+				if (args.genre) {
+					options.include = {
+						model: Genre,
+						where: {name: args.genre},
+						attributes: [],
+						through: {attributes: []},
+					};
 				}
 
 				return this.resolver.list(options);

@@ -188,6 +188,7 @@ describe('The movie resolver', () => {
 			});
 			mockedFetchImages.mockResolvedValue({
 				backdrops: [],
+				logoBackdrops: [],
 				logos: [],
 				posters: [],
 			});
@@ -220,7 +221,7 @@ describe('The movie resolver', () => {
 				{creditId: 'a', department: 'actor', character: 'Hero', order: 0, tmdb: 1},
 				{creditId: 'd', department: 'director', tmdb: 1},
 			]);
-			mockedFetchImages.mockResolvedValue({backdrops: [], logos: [], posters: []});
+			mockedFetchImages.mockResolvedValue({backdrops: [], logoBackdrops: [], logos: [], posters: []});
 
 			const result = await movieResolver.create({tmdb: 6});
 			const rows = await ModelMoviePeople.findAll({
@@ -243,6 +244,7 @@ describe('The movie resolver', () => {
 			mockedFetchMovieCredits.mockResolvedValue([]);
 			mockedFetchImages.mockResolvedValue({
 				backdrops: [{filePath: '/backdrop-first.jpg'}],
+				logoBackdrops: [{filePath: '/logo-backdrop-first.jpg'}],
 				logos: [{filePath: '/logo-first.png'}],
 				posters: [{filePath: '/poster-first.jpg'}],
 			} as Awaited<ReturnType<typeof fetchImages>>);
@@ -253,6 +255,7 @@ describe('The movie resolver', () => {
 			// The save-image mock returns `<folder>/new-<path>`.
 			expect(result.movie?.backdrop).toMatch(/\/new-\/backdrop\.jpg$/);
 			expect(result.movie?.logo).toMatch(/\/new-\/logo-first\.png$/);
+			expect(result.movie?.logoBackdrop).toMatch(/\/new-\/logo-backdrop-first\.jpg$/);
 			expect(result.movie?.poster).toMatch(/\/new-\/poster\.jpg$/);
 		});
 	});
@@ -280,6 +283,13 @@ describe('The movie resolver', () => {
 
 			expect(result).toEqual(expectedResponse);
 			expect(result.movie?.backdrop).toBe('mo/20222/new-backdrop');
+		});
+
+		test('should update logo backdrop', async () => {
+			const result = await movieResolver.update({id: 1, input: {logoBackdrop: 'logo-backdrop'}});
+
+			expect(result.ok).toBe(true);
+			expect(result.movie?.logoBackdrop).toBe('mo/20222/new-logo-backdrop');
 		});
 
 		test('should update the staged flag', async () => {

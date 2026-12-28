@@ -64,6 +64,17 @@ describe('The movie model', () => {
 		expect(movie.poster).toBe('mo/20222/new-poster');
 	});
 
+	test('should save logo backdrop', async () => {
+		const movie = await Movie.create({
+			...movieDataDefault,
+			logoBackdrop: 'logo-backdrop',
+		});
+
+		expect(mockedSaveImage).toHaveBeenCalledTimes(1);
+		expect(movie.logoBackdrop).toBe('mo/20222/new-logo-backdrop');
+		expect(movie.backdrop).toBeNull();
+	});
+
 	test('should save backdrop and poster', async () => {
 		const movie = await Movie.create({
 			...movieDataDefault,

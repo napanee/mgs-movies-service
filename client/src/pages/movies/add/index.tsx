@@ -72,6 +72,7 @@ const MovieAdd = () => {
 			setSelectedImages({
 				[ImageType.Backdrop]: movieImages.backdrops[0]?.filePath,
 				[ImageType.Logo]: movieImages.logos[0]?.filePath,
+				[ImageType.LogoBackdrop]: movieImages.logoBackdrops[0]?.filePath,
 				[ImageType.Poster]: movieImages.posters[0]?.filePath,
 			});
 		} catch (imagesError) {

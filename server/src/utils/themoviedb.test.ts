@@ -55,6 +55,7 @@ describe('The image saver', () => {
 		};
 		const expectedResponse = {
 			backdrops: [{filePath: 'Foo', width: 100, height: 100, voteAverage: 5}],
+			logoBackdrops: [],
 			logos: [{filePath: 'Baz', width: 100, height: 100, voteAverage: 5}],
 			posters: [{filePath: 'Bar', width: 100, height: 100, voteAverage: 5}],
 		};
@@ -65,6 +66,27 @@ describe('The image saver', () => {
 
 		expect(fetch).toHaveBeenCalledWith(apiURL, expect.anything());
 		expect(result).toEqual(expectedResponse);
+	});
+
+	test('should return backdrops with a title in german first, then english', async () => {
+		const backdrop = (file_path: string, iso_639_1: string | null, vote_average: number) =>
+			({file_path, iso_639_1, vote_average, width: 100, height: 100});
+
+		fetch.mockResponse(JSON.stringify({
+			backdrops: [
+				backdrop('/none.jpg', null, 9),
+				backdrop('/en.jpg', 'en', 8),
+				backdrop('/de-low.jpg', 'de', 3),
+				backdrop('/de-high.jpg', 'de', 6),
+			],
+			logos: [],
+			posters: [],
+		}), {status: 200});
+
+		const result = await fetchImages(1);
+
+		expect(result.logoBackdrops.map(({filePath}) => filePath)).toEqual(['/de-high.jpg', '/de-low.jpg', '/en.jpg']);
+		expect(result.backdrops[0].filePath).toBe('/none.jpg');
 	});
 
 	test('should return movie credits', async () => {

@@ -91,6 +91,8 @@ export type MovieSearchResultType = {
 
 export type MovieImagesResultType = {
 	backdrops: MovieImageResultType[];
+	// Backdrops with the title as text in German or English.
+	logoBackdrops: MovieImageResultType[];
 	logos: MovieImageResultType[];
 	posters: MovieImageResultType[];
 };
@@ -186,8 +188,20 @@ export function fetchImages(id: number): Promise<MovieImagesResultType> {
 	return __fetch<MovieImagesType>(`movie/${id}/images?include_image_language=null,en,de`)
 		.then(({backdrops, logos, posters}) => {
 			const sortOrderBackdrops = [null, 'de', 'en'];
+			const sortOrderLogoBackdrops = ['de', 'en'];
 			const sortOrderLogos = ['de', 'en', null];
 			const sortOrderPosters = ['de', 'en', null];
+
+			const logoBackdrops = backdrops
+				.filter((backdrop) => sortOrderLogoBackdrops.includes(backdrop.iso_639_1 ?? ''))
+				.sort((a, b) => {
+					if (a.iso_639_1 === b.iso_639_1) {
+						return b.vote_average - a.vote_average;
+					}
+
+					return sortOrderLogoBackdrops.indexOf(a.iso_639_1 ?? '')
+						- sortOrderLogoBackdrops.indexOf(b.iso_639_1 ?? '');
+				});
 
 			backdrops.sort((a, b) => {
 				if (a.iso_639_1 === b.iso_639_1) {
@@ -215,6 +229,9 @@ export function fetchImages(id: number): Promise<MovieImagesResultType> {
 
 			return {
 				backdrops: backdrops
+					.map((backdrop) => transformKeys(backdrop))
+					.map(({filePath, width, height, voteAverage}) => ({filePath, width, height, voteAverage})),
+				logoBackdrops: logoBackdrops
 					.map((backdrop) => transformKeys(backdrop))
 					.map(({filePath, width, height, voteAverage}) => ({filePath, width, height, voteAverage})),
 				logos: logos

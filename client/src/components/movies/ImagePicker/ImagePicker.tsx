@@ -8,6 +8,7 @@ import styles from './ImagePicker.module.scss';
 export enum ImageType {
 	Backdrop = 'backdrop',
 	Logo = 'logo',
+	LogoBackdrop = 'logoBackdrop',
 	Poster = 'poster'
 }
 
@@ -26,6 +27,7 @@ const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p';
 const tabs = [
 	{type: ImageType.Backdrop, label: 'Backdrop', key: 'backdrops'},
 	{type: ImageType.Logo, label: 'Logo', key: 'logos'},
+	{type: ImageType.LogoBackdrop, label: 'Logo backdrop', key: 'logoBackdrops'},
 	{type: ImageType.Poster, label: 'Poster', key: 'posters'},
 ] as const;
 

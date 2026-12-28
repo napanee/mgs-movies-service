@@ -1,4 +1,4 @@
-import {FindAndCountOptions} from 'sequelize';
+import {FindAndCountOptions, Op} from 'sequelize';
 import supertest from 'supertest';
 
 import {sequelizeConnection} from '@db/connection';
@@ -160,6 +160,50 @@ describe('The movie query', () => {
 		await request.post('/graphql').send({query: '{movies(filter: STAGED) {totalCount}}'});
 
 		expect(mockFn).toHaveBeenCalledWith(expect.objectContaining({where: {isStaged: true}}));
+
+		mockFn.mockRestore();
+	});
+
+	test('should order movies by the date they were added', async () => {
+		type ListSpy = (args: FindAndCountOptions) => Promise<MovieConnection>;
+
+		const mockFn = jest.spyOn(MovieResolver.prototype, 'list') as unknown as jest.MockedFunction<ListSpy>;
+
+		mockFn.mockResolvedValue({edges: [], pageInfo: {hasNextPage: false, hasPreviousPage: false}, totalCount: 0});
+
+		await request.post('/graphql').send({query: '{movies(order: CREATED_AT_DESC) {totalCount}}'});
+
+		expect(mockFn).toHaveBeenCalledWith(expect.objectContaining({order: [['createdAt', 'DESC']]}));
+
+		mockFn.mockRestore();
+	});
+
+	test('should filter movies with a logo backdrop', async () => {
+		type ListSpy = (args: FindAndCountOptions) => Promise<MovieConnection>;
+
+		const mockFn = jest.spyOn(MovieResolver.prototype, 'list') as unknown as jest.MockedFunction<ListSpy>;
+
+		mockFn.mockResolvedValue({edges: [], pageInfo: {hasNextPage: false, hasPreviousPage: false}, totalCount: 0});
+
+		await request.post('/graphql').send({query: '{movies(filter: LOGO_BACKDROP) {totalCount}}'});
+
+		expect(mockFn).toHaveBeenCalledWith(expect.objectContaining({where: {logoBackdrop: {[Op.not]: null}}}));
+
+		mockFn.mockRestore();
+	});
+
+	test('should filter movies by genre name', async () => {
+		type ListSpy = (args: FindAndCountOptions) => Promise<MovieConnection>;
+
+		const mockFn = jest.spyOn(MovieResolver.prototype, 'list') as unknown as jest.MockedFunction<ListSpy>;
+
+		mockFn.mockResolvedValue({edges: [], pageInfo: {hasNextPage: false, hasPreviousPage: false}, totalCount: 0});
+
+		await request.post('/graphql').send({query: '{movies(genre: "Action") {totalCount}}'});
+
+		expect(mockFn).toHaveBeenCalledWith(expect.objectContaining({
+			include: expect.objectContaining({model: Genre, where: {name: 'Action'}}),
+		}));
 
 		mockFn.mockRestore();
 	});

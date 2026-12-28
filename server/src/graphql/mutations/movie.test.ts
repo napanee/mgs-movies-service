@@ -54,7 +54,10 @@ describe('The movie mutation', () => {
 		});
 
 		const query = `mutation {
-			movieCreate(tmdb: 1, input: {backdrop: "/b.jpg", logo: "/l.png", poster: "/p.jpg"}) {
+			movieCreate(
+				tmdb: 1
+				input: {backdrop: "/b.jpg", logo: "/l.png", logoBackdrop: "/lb.jpg", poster: "/p.jpg"}
+			) {
 				ok
 			}
 		}`;
@@ -62,7 +65,7 @@ describe('The movie mutation', () => {
 		await request.post('/graphql').set('Cookie', cookie).send({query});
 
 		expect(MovieResolver.prototype.create).toHaveBeenCalledWith(
-			{tmdb: 1, input: {backdrop: '/b.jpg', logo: '/l.png', poster: '/p.jpg'}}
+			{tmdb: 1, input: {backdrop: '/b.jpg', logo: '/l.png', logoBackdrop: '/lb.jpg', poster: '/p.jpg'}}
 		);
 	});
 
