@@ -1,5 +1,5 @@
 import {useQuery} from '@apollo/client/react';
-import {Link, useSearchParams} from 'react-router-dom';
+import {Link, useLocation, useSearchParams} from 'react-router-dom';
 
 import {MoviesFilterEnum} from '@client/graphql-types';
 import Button from '@components/ui/Button/Button';
@@ -19,6 +19,7 @@ const filters = [
 
 const Movies = () => {
 	const [searchParams] = useSearchParams();
+	const location = useLocation();
 	const page = Math.max(parseInt(searchParams.get('page') ?? '1', 10) || 1, 1);
 	const isStagedFilter = searchParams.get('filter') === 'staged';
 	const {data} = useQuery(GetMoviesDocument, {
@@ -62,7 +63,12 @@ const Movies = () => {
 
 			<div className={styles.grid}>
 				{data?.movies.edges.map(({node}) => (
-					<Link key={node.id} className={styles.card} to={`/movies/${node.id}/edit`}>
+					<Link
+						key={node.id}
+						className={styles.card}
+						to={`/movies/${node.id}/edit`}
+						state={{from: `${location.pathname}${location.search}`}}
+					>
 						<div className={styles.image}>
 							{node.isStaged && <span className={styles.badge}>On stage</span>}
 							{node.backdropUrl && <img src={node.backdropUrl} alt={node.title} loading="lazy" />}

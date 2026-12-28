@@ -1,6 +1,6 @@
 import {useMutation, useQuery} from '@apollo/client/react';
 import {useEffect, useState} from 'react';
-import {useNavigate, useParams} from 'react-router-dom';
+import {useLocation, useNavigate, useParams} from 'react-router-dom';
 
 import ImagePicker, {ImageType, SelectedImages} from '@components/movies/ImagePicker/ImagePicker';
 import Alert from '@components/ui/Alert/Alert';
@@ -16,6 +16,7 @@ import styles from './styles.module.scss';
 
 const MovieEdit = () => {
 	const navigate = useNavigate();
+	const returnTo: string = useLocation().state?.from ?? '/movies';
 	const id = parseInt(useParams().id ?? '', 10);
 	const {data, loading: isLoading} = useQuery(GetMovieDocument, {variables: {id}, skip: Number.isNaN(id)});
 	const [images, setImages] = useState<MovieImagesResultType>();
@@ -58,7 +59,7 @@ const MovieEdit = () => {
 			});
 
 			if (result?.movieUpdate?.ok) {
-				navigate('/movies');
+				navigate(returnTo);
 
 				return;
 			}
@@ -116,7 +117,7 @@ const MovieEdit = () => {
 					/>
 
 					<div className={styles.actions}>
-						<Button to="/movies" variant="secondary">Cancel</Button>
+						<Button to={returnTo} variant="secondary">Cancel</Button>
 						<Button disabled={isSaving || !hasChanges} onClick={handleSave}>
 							Save
 						</Button>
