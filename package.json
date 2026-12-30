@@ -67,7 +67,7 @@
     "postcss-scss": "^4.0.9",
     "ruru": "^2.0.4",
     "supertest": "^7.3.2",
-    "ts-jest": "^29.4.15",
+    "ts-jest": "^29.4.16",
     "tsx": "^4.23.16",
     "type-fest": "^6.0.3",
     "typescript": "^5.9.3",
